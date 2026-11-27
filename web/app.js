@@ -1,0 +1,651 @@
+const U = DATA.meta.unit_factors;
+const state = {
+  theme: localStorage.getItem('gsx-theme') || 'auto',
+  unit: localStorage.getItem('gsx-unit') || 'tonnes',
+  lang: (localStorage.getItem('gsx-lang') === 'en' ? 'en' : 'zh')
+};
+
+function t(key, vars){
+  const pack = (typeof I18N !== 'undefined' && I18N[state.lang]) || {};
+  const fallback = (typeof I18N !== 'undefined' && I18N.zh) || {};
+  let str = pack[key] != null ? pack[key] : (fallback[key] != null ? fallback[key] : key);
+  if(vars){
+    Object.keys(vars).forEach(k=>{
+      str = String(str).split('{'+k+'}').join(vars[k] == null ? '' : String(vars[k]));
+    });
+  }
+  return str;
+}
+function applyI18n(){
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-HK' : 'en';
+  document.title = t('doc_title');
+  $all('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+  $all('[data-i18n-html]').forEach(el=>{ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+  $all('[data-i18n-aria]').forEach(el=>{ el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+  $all('[data-lang-btn]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.langBtn===state.lang?'true':'false'));
+  const compiled = $('#compiled-line');
+  if(compiled){
+    const stamp = DATA.meta.as_of_hkt || DATA.meta.compiled_at_hkt || '';
+    compiled.textContent = stamp ? t('as_of_compiled', {date: stamp}) : '';
+  }
+}
+function applyLang(){
+  localStorage.setItem('gsx-lang', state.lang);
+  applyI18n();
+  renderSources();
+  renderAll();
+}
+function dateLocale(){ return state.lang==='zh' ? 'zh-HK' : 'en-GB'; }
+function gapText(g){
+  const pack = (typeof I18N !== 'undefined' && I18N[state.lang] && I18N[state.lang].gaps) || {};
+  const fb = (typeof I18N !== 'undefined' && I18N.zh && I18N.zh.gaps) || {};
+  const hit = pack[g.topic] || fb[g.topic];
+  if(hit) return {topic: hit.topic, detail: hit.detail};
+  return {topic: g.topic_zh && state.lang==='zh' ? g.topic_zh : g.topic,
+          detail: g.detail_zh && state.lang==='zh' ? g.detail_zh : g.detail};
+}
+
+
+function $(sel, el=document){ return el.querySelector(sel); }
+function $all(sel, el=document){ return [...el.querySelectorAll(sel)]; }
+
+function applyTheme(){
+  if(state.theme==='auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', state.theme);
+  $all('[data-theme-btn]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.themeBtn===state.theme?'true':'false'));
+}
+function applyUnit(){
+  localStorage.setItem('gsx-unit', state.unit);
+  $all('[data-unit-btn]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.unitBtn===state.unit?'true':'false'));
+  renderAll();
+}
+
+function parseD(s){
+  if(!s) return NaN;
+  if(s.length===7) s += '-01';
+  return Date.parse(s + 'T00:00:00Z');
+}
+function fmtD(s){
+  if(!s) return '—';
+  if(/^\d{4}-\d{2}$/.test(s)){
+    const [y,m]=s.split('-');
+    return new Date(Date.UTC(+y,+m-1,1)).toLocaleDateString(dateLocale(),{month:'short',year:'numeric',timeZone:'UTC'});
+  }
+  const d=new Date(s+'T00:00:00Z');
+  return d.toLocaleDateString(dateLocale(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+}
+function fmtN(n, dec=2){
+  if(n==null || Number.isNaN(n)) return '—';
+  const abs=Math.abs(n);
+  const d = dec!=null ? dec : (abs>=1000?0:abs>=100?1:abs>=10?2:3);
+  return n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0});
+}
+function fmtUSD(n, dec=2){
+  if(n==null) return '—';
+  return '$'+n.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+function fromToz(toz, unit){
+  if(toz==null) return null;
+  if(unit==='toz') return toz;
+  if(unit==='kg') return toz / U.toz_per_kg;
+  return toz / U.toz_per_tonne;
+}
+function fromKg(kg, unit){
+  if(kg==null) return null;
+  if(unit==='kg') return kg;
+  if(unit==='toz') return kg * U.toz_per_kg;
+  return kg / 1000;
+}
+function unitLabel(unit){
+  return t('unit.'+unit);
+}
+function fmtQty(val, unit, {from='toz'}={}){
+  const n = from==='toz' ? fromToz(val, unit) : fromKg(val, unit);
+  if(n==null) return '—';
+  if(unit==='toz'){
+    if(Math.abs(n)>=1e6) return fmtN(n/1e6, 2)+' '+t('suffix_moz');
+    if(Math.abs(n)>=1e3) return fmtN(n/1e3, 1)+' '+t('suffix_koz');
+    return fmtN(n,0)+' '+t('suffix_oz');
+  }
+  if(unit==='kg'){
+    if(Math.abs(n)>=1e6) return fmtN(n/1e6, 2)+' '+t('suffix_kt');
+    return fmtN(n, 0)+' '+t('suffix_kg');
+  }
+  if(Math.abs(n)>=1000) return fmtN(n, 0)+' '+t('suffix_t');
+  if(Math.abs(n)>=100) return fmtN(n, 1)+' '+t('suffix_t');
+  return fmtN(n, 2)+' '+t('suffix_t');
+}
+function yTicks(min,max,n=5){
+  if(min===max){ min=min-1; max=max+1; }
+  const span=max-min;
+  const raw=span/n;
+  const mag=Math.pow(10, Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw) || mag*10;
+  const lo=Math.floor(min/step)*step;
+  const hi=Math.ceil(max/step)*step;
+  const ticks=[];
+  for(let v=lo; v<=hi+step/2; v+=step) ticks.push(+v.toFixed(10));
+  return {lo,hi,ticks,step};
+}
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function attachTip(host){
+  let tip=$('.tip', host);
+  if(!tip){ tip=document.createElement('div'); tip.className='tip'; host.appendChild(tip); }
+  return tip;
+}
+
+function lineChart(host, series, opt={}){
+  // series: [{name,color,data:[[date,value],...], axis:'L'|'R', dashed, width}]
+  const W = host.clientWidth || 640;
+  const H = host.clientHeight || 280;
+  const m={l: opt.leftPad || 62, r: opt.rightPad || (series.some(s=>s.axis==='R')?62:18), t: 18, b: 32};
+  const pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const all=[];
+  series.forEach(s=>s.data.forEach(p=>{ if(p[1]!=null) all.push(p); }));
+  if(!all.length){ host.innerHTML='<p class="note">'+t('no_data')+'</p>'; return; }
+  let t0=opt.t0, t1=opt.t1;
+  const times=all.map(p=>parseD(p[0])).filter(Number.isFinite);
+  if(t0==null) t0=Math.min(...times);
+  if(t1==null) t1=Math.max(...times);
+  if(t1===t0) t1=t0+86400000;
+  const x=t=> m.l + ((t-t0)/(t1-t0))*pw;
+  const groups={L:series.filter(s=>s.axis!=='R'), R:series.filter(s=>s.axis==='R')};
+  function domain(list){
+    const vals=[];
+    list.forEach(s=>s.data.forEach(p=>{
+      const t=parseD(p[0]);
+      if(t>=t0 && t<=t1 && p[1]!=null) vals.push(p[1]);
+    }));
+    if(!vals.length) return yTicks(0,1);
+    let lo=Math.min(...vals), hi=Math.max(...vals);
+    if(opt.zeroMax){
+      if(lo>0) lo=0;
+      const pad=(hi-lo)*0.06 || Math.abs(hi)*0.06 || 1;
+      return yTicks(0, hi+pad, 5);
+    }
+    const pad=(hi-lo)*0.06 || Math.abs(hi)*0.06 || 1;
+    return yTicks(lo-pad, hi+pad, 5);
+  }
+  const yL=domain(groups.L.length?groups.L:series);
+  const yR=groups.R.length?domain(groups.R):null;
+  const y= (v, axis)=> {
+    const d=axis==='R'&&yR?yR:yL;
+    return m.t + ph*(1-(v-d.lo)/(d.hi-d.lo));
+  };
+  const ink=cssVar('--muted');
+  const line=cssVar('--line');
+  let g='';
+  // grid + left ticks
+  yL.ticks.forEach(v=>{
+    const yy=y(v,'L');
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}" stroke="${line}" stroke-width="1"/>`;
+    g+=`<text x="${m.l-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="${ink}">${opt.fmtL?opt.fmtL(v):fmtN(v)}</text>`;
+  });
+  if(yR){
+    yR.ticks.forEach(v=>{
+      const yy=y(v,'R');
+      g+=`<text x="${W-m.r+8}" y="${yy+4}" text-anchor="start" font-size="11" fill="${ink}">${opt.fmtR?opt.fmtR(v):fmtN(v)}</text>`;
+    });
+  }
+  // x ticks ~ 6
+  const xt=[];
+  for(let i=0;i<=5;i++){
+    const t=t0+(t1-t0)*i/5;
+    xt.push(t);
+  }
+  xt.forEach(t=>{
+    const xx=x(t);
+    const ds=new Date(t).toISOString().slice(0,10);
+    g+=`<text x="${xx}" y="${H-8}" text-anchor="middle" font-size="11" fill="${ink}">${fmtD(ds)}</text>`;
+  });
+  if(opt.yLabelL) g+=`<text x="${m.l}" y="11" text-anchor="start" font-size="10" fill="${ink}">${opt.yLabelL}</text>`;
+  if(opt.yLabelR) g+=`<text x="${W-m.r}" y="11" text-anchor="end" font-size="10" fill="${ink}">${opt.yLabelR}</text>`;
+  // zero line if in range
+  if(yL.lo<0 && yL.hi>0){
+    const yy=y(0,'L');
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}" stroke="${ink}" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>`;
+  }
+  const paths=[];
+  series.forEach((s,si)=>{
+    const pts=s.data.filter(p=>{
+      const t=parseD(p[0]); return Number.isFinite(t) && t>=t0 && t<=t1 && p[1]!=null;
+    }).map(p=>({t:parseD(p[0]), d:p[0], v:p[1]}));
+    if(!pts.length) return;
+    let d='';
+    pts.forEach((p,i)=>{ d+=(i?'L':'M')+x(p.t).toFixed(1)+','+y(p.v,s.axis).toFixed(1)+' '; });
+    const dash=s.dashed?'stroke-dasharray="5 4"':'';
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width||2}" ${dash} stroke-linejoin="round" stroke-linecap="round"/>`;
+    paths.push({s,pts});
+  });
+  g+=`<line class="cl" x1="0" x2="0" y1="${m.t}" y2="${m.t+ph}" stroke="${ink}" stroke-dasharray="4 3" visibility="hidden"/>`;
+  g+=`<rect class="ov" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  host.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${g}</svg>`;
+  const tip=attachTip(host);
+  const cl=host.querySelector('.cl');
+  const ov=host.querySelector('.ov');
+  ov.addEventListener('pointermove', ev=>{
+    const r=host.getBoundingClientRect();
+    const px=ev.clientX-r.left;
+    const t=t0+((px-m.l)/pw)*(t1-t0);
+    // nearest from first series with points, union
+    let best=null, bestD=Infinity, bestT=null;
+    paths.forEach(P=>{
+      P.pts.forEach(p=>{
+        const dd=Math.abs(p.t-t);
+        if(dd<bestD){ bestD=dd; bestT=p.t; best=p; }
+      });
+    });
+    if(!best) return;
+    cl.setAttribute('x1', x(bestT)); cl.setAttribute('x2', x(bestT)); cl.setAttribute('visibility','visible');
+    let html=`<strong>${fmtD(best.d)}</strong>`;
+    paths.forEach(P=>{
+      let q=P.pts[0], bd=Infinity;
+      P.pts.forEach(p=>{ const dd=Math.abs(p.t-bestT); if(dd<bd){bd=dd;q=p;} });
+      // only show if close in time (3 days)
+      if(bd<=3*86400000){
+        const fmt=P.s.fmt || opt.fmtTip || (v=>fmtN(v));
+        html+=`<div><span style="color:${P.s.color}">●</span> ${P.s.name}: ${fmt(q.v)}</div>`;
+      }
+    });
+    tip.innerHTML=html; tip.style.display='block';
+    const tw=tip.offsetWidth, th=tip.offsetHeight;
+    let left=x(bestT)+10, top=m.t+8;
+    if(left+tw>W-4) left=x(bestT)-tw-10;
+    tip.style.left=left+'px'; tip.style.top=top+'px';
+  });
+  ov.addEventListener('pointerleave', ()=>{ cl.setAttribute('visibility','hidden'); tip.style.display='none'; });
+}
+
+function stackedBarH(host, rows, opt={}){
+  // rows: [{name, parts:[{k,v,color}]}]
+  const W=host.clientWidth||640;
+  const rowH=26, m={l: opt.leftPad||248,r:86,t:8,b:8};
+  const H=m.t+m.b+rows.length*rowH;
+  const pw=W-m.l-m.r;
+  const max=Math.max(1e-9, ...rows.map(r=>r.parts.reduce((s,p)=>s+(p.v||0),0)));
+  const ink=cssVar('--muted'); const line=cssVar('--line');
+  let g='';
+  rows.forEach((r,i)=>{
+    const y=m.t+i*rowH;
+    let x=m.l;
+    const total=r.parts.reduce((s,p)=>s+(p.v||0),0);
+    r.parts.forEach(p=>{
+      const w=pw*((p.v||0)/max);
+      if(w>0) g+=`<rect x="${x}" y="${y+4}" width="${Math.max(w,0)}" height="16" fill="${p.color}" rx="2"/>`;
+      x+=w;
+    });
+    g+=`<text x="${m.l-8}" y="${y+16}" text-anchor="end" font-size="10" fill="${cssVar('--ink')}">${r.name}</text>`;
+    g+=`<text x="${W-m.r+8}" y="${y+16}" font-size="11" fill="${ink}">${opt.fmt?opt.fmt(total):fmtN(total)}</text>`;
+  });
+  host.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${g}</svg>`;
+  host.style.height=H+'px';
+}
+
+function rangeAfter(isoFrom){
+  return Date.parse(isoFrom+'T00:00:00Z');
+}
+
+/* ---------- renderers ---------- */
+function renderKpis(){
+  const k=DATA.kpis, unit=state.unit;
+  const inv=DATA.inventories;
+  const gcf=k.comex_gold_fut_usd, sif=k.comex_silver_fut_usd;
+  const el=$('#kpis'); if(!el) return;
+  const items=[
+    {k:t('kpi_lbma_pm'), v:fmtUSD(k.lbma_gold_pm_usd?.value,2), s:t('kpi_lbma_pm_s',{date:fmtD(k.lbma_gold_pm_usd?.date)})},
+    {k:t('kpi_lbma_am'), v:fmtUSD(k.lbma_gold_am_usd?.value,2), s:t('kpi_lbma_am_s',{date:fmtD(k.lbma_gold_am_usd?.date)})},
+    {k:t('kpi_gcf'), v:fmtUSD(gcf?.value,1), s:t('kpi_gcf_s',{name:gcf?.info?.shortName||'Futures', when:gcf?.info?.regularMarketTimeHkt||fmtD(gcf?.date)})},
+    {k:t('kpi_sif'), v:fmtUSD(sif?.value,2), s:t('kpi_sif_s',{name:sif?.info?.shortName||'Futures', when:sif?.info?.regularMarketTimeHkt||fmtD(sif?.date)})},
+    {k:t('kpi_ratio'), v:fmtN(k.au_ag_ratio_comex?.value,1), s:t('kpi_ratio_s',{date:fmtD(k.au_ag_ratio_comex?.as_of)})},
+    {k:t('kpi_sge'), v:k.sge_gold_pm_cny_per_g? fmtN(k.sge_gold_pm_cny_per_g.value,2)+' CNY/g' : '—', s:t('kpi_sge_s',{date:fmtD(k.sge_gold_pm_cny_per_g?.date), usd:fmtUSD(k.sge_gold_pm_usd_per_toz?.value,2)})},
+  ];
+  el.innerHTML=items.map(i=>`<div class="kpi"><div class="k">${i.k}</div><div class="v">${i.v}</div><div class="s">${i.s}</div></div>`).join('');
+
+  const snap=$('#inv-kpis');
+  const lb=inv.lbma.latest, sh=inv.shfe.latest, cg=inv.comex_gold.latest, cs=inv.comex_silver.latest;
+  const snaps=[
+    {k:t('kpi_lbma_au'), v:fmtQty(lb?.gold_toz, unit), s:t('kpi_lbma_au_s',{date:inv.lbma.as_of})},
+    {k:t('kpi_lbma_ag'), v:fmtQty(lb?.silver_toz, unit), s:t('kpi_lbma_ag_s',{date:inv.lbma.as_of})},
+    {k:t('kpi_comex_au'), v:fmtQty(cg?.totals_toz?.combined, unit), s:t('kpi_comex_au_s',{rep:fmtD(inv.comex_gold.as_of_report), act:fmtD(inv.comex_gold.as_of_activity)})},
+    {k:t('kpi_comex_ag'), v:fmtQty(cs?.totals_toz?.combined, unit), s:t('kpi_comex_ag_s',{rep:fmtD(inv.comex_silver.as_of_report), act:fmtD(inv.comex_silver.as_of_activity)})},
+    {k:t('kpi_shfe_au'), v:fmtQty(sh?.gold_kg, unit, {from:'kg'}), s:t('kpi_shfe_au_s',{date:fmtD(inv.shfe.as_of)})},
+    {k:t('kpi_shfe_ag'), v:fmtQty(sh?.silver_kg, unit, {from:'kg'}), s:t('kpi_shfe_ag_s',{date:fmtD(inv.shfe.as_of)})},
+  ];
+  snap.innerHTML=snaps.map(i=>`<div class="kpi"><div class="k">${i.k}</div><div class="v">${i.v}</div><div class="s">${i.s}</div></div>`).join('');
+
+  const macro=$('#macro-kpis');
+  const yoy=k.cpi_yoy;
+  const cpiIdx = DATA.drivers.cpi && DATA.drivers.cpi.length ? fmtN(DATA.drivers.cpi[DATA.drivers.cpi.length-1][1],3) : '—';
+  macro.innerHTML=[
+    {k:t('kpi_effr'), v:fmtN(k.effr?.value,2)+'%', s:t('kpi_effr_s',{date:fmtD(k.effr?.date)})},
+    {k:t('kpi_real'), v:fmtN(k.real_10y?.value,2)+'%', s:t('kpi_real_s',{date:fmtD(k.real_10y?.date)})},
+    {k:t('kpi_nom'), v:fmtN(k.nom_10y?.value,2)+'%', s:t('kpi_nom_s',{date:fmtD(k.nom_10y?.date)})},
+    {k:t('kpi_be'), v:fmtN(k.breakeven_10y?.value,2)+'%', s:t('kpi_be_s',{date:fmtD(k.breakeven_10y?.date)})},
+    {k:t('kpi_wti'), v:fmtUSD(k.wti?.value,2)+'/bbl', s:t('kpi_wti_s',{date:fmtD(k.wti?.date)})},
+    {k:t('kpi_dollar'), v:fmtN(k.broad_dollar?.value,2), s:t('kpi_dollar_s',{date:fmtD(k.broad_dollar?.date)})},
+    {k:t('kpi_cpi'), v:fmtN(yoy?.value,2)+'%', s:t('kpi_cpi_s',{date:fmtD(yoy?.date), idx:cpiIdx})},
+  ].map(i=>`<div class="kpi"><div class="k">${i.k}</div><div class="v">${i.v}</div><div class="s">${i.s}</div></div>`).join('');
+}
+
+function t0FromChip(host){
+  const pressed=$('[data-range][aria-pressed="true"]', host.closest('section')||document);
+  const key=pressed?pressed.dataset.range:'3y';
+  if(key==='all') return null;
+  const anchor = DATA.meta.anchor_date || (DATA.prices && DATA.prices.gcf && DATA.prices.gcf.length ? DATA.prices.gcf[DATA.prices.gcf.length-1][0] : '2026-11-24');
+  const t1 = Date.parse(anchor+'T00:00:00Z');
+  const day = 86400000;
+  const spans = {
+    '1w': 7*day,
+    '1m': 30*day,
+    '6m': 182*day,
+    '1y': 365.25*day,
+    '3y': 3*365.25*day,
+    '5y': 5*365.25*day,
+    '10y': 10*365.25*day
+  };
+  return t1 - (spans[key] || 3*365.25*day);
+}
+
+function bindRanges(section, redraw){
+  $all('[data-range]', section).forEach(b=>{
+    b.addEventListener('click',()=>{
+      $all('[data-range]', section).forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+      redraw();
+    });
+  });
+}
+
+function renderInventoryCharts(){
+  const unit=state.unit;
+  const fmt=v=>fmtQty(v, unit, {from:'toz'}).replace(/ t$| kg$| oz$| Moz$| koz$/,'');
+  // Actually axis should show unit-aware numbers without repeating Moz logic inconsistently.
+  const fmtAxis=v=>{
+    if(unit==='toz'){
+      if(Math.abs(v)>=1e6) return (v/1e6).toFixed(1)+'M';
+      if(Math.abs(v)>=1e3) return (v/1e3).toFixed(0)+'k';
+      return fmtN(v,0);
+    }
+    if(unit==='kg'){
+      if(Math.abs(v)>=1000) return fmtN(v/1000,1)+'t';
+      return fmtN(v,0);
+    }
+    return fmtN(v, v>=100?0:1);
+  };
+  const tipQty=v=>fmtQty(v,unit,{from:'toz'});
+
+  // LBMA
+  const lbma=DATA.inventories.lbma.series;
+  lineChart($('#ch-lbma'), [
+    {name:t('y_gold'), color:cssVar('--gold'), data:lbma.map(r=>[r[0], fromToz(r[1], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {name:t('y_silver'), color:cssVar('--silver'), data:lbma.map(r=>[r[0], fromToz(r[2], unit)]), axis:'R', fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+  ], {fmtL:fmtAxis, fmtR:fmtAxis, yLabelL:t('y_gold'), yLabelR:t('y_silver'), t0: rangeAfter('2016-07-01')});
+
+  // SHFE
+  const sh=DATA.inventories.shfe.series;
+  lineChart($('#ch-shfe'), [
+    {name:t('leg_shfe_au'), color:cssVar('--gold'), data:sh.map(r=>[r[0], fromKg(r[1], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {name:t('leg_shfe_ag'), color:cssVar('--silver'), data:sh.map(r=>[r[0], fromKg(r[2], unit)]), axis:'R', fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+  ], {fmtL:fmtAxis, fmtR:fmtAxis, yLabelL:t('y_gold'), yLabelR:t('y_silver')});
+
+  // COMEX gold stacked-ish lines
+  const cg=DATA.inventories.comex_gold.series;
+  lineChart($('#ch-comex-au'), [
+    {name:t('leg_registered'), color:cssVar('--comex'), data:cg.map(r=>[r[0], fromToz(r[2], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {name:t('leg_eligible'), color:cssVar('--gold'), data:cg.map(r=>[r[0], fromToz(r[4], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {name:t('leg_pledged'), color:cssVar('--silver'), data:cg.map(r=>[r[0], fromToz(r[3], unit)]), dashed:true, fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {name:t('leg_combined'), color:cssVar('--ink'), data:cg.map(r=>[r[0], fromToz(r[5], unit)]), width:1.5, dashed:true, fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+  ], {fmtL:fmtAxis, yLabelL:unitLabel(unit), zeroMax:true});
+
+  const cs=DATA.inventories.comex_silver.series;
+  if(cs.length){
+    lineChart($('#ch-comex-ag'), [
+      {name:t('leg_registered'), color:cssVar('--comex'), data:cs.map(r=>[r[0], fromToz(r[2], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+      {name:t('leg_eligible'), color:cssVar('--silver'), data:cs.map(r=>[r[0], fromToz(r[4], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+      {name:t('leg_combined'), color:cssVar('--ink'), data:cs.map(r=>[r[0], fromToz(r[5], unit)]), width:1.5, dashed:true, fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+    ], {fmtL:fmtAxis, yLabelL:unitLabel(unit), zeroMax:true});
+  } else {
+    $('#ch-comex-ag').innerHTML='<p class="note">No archived COMEX silver stock files were retrieved.</p>';
+  }
+
+  // depositories
+  function shortDep(n){
+    return n.replace('INTERNATIONAL DEPOSITORY SERVICES OF DELAWARE','IDS of Delaware')
+      .replace('MANFRA, TORDELLA & BROOKES, LLC','Manfra, Tordella & Brookes')
+      .replace('LOOMIS INTERNATIONAL (US) LLC','Loomis International')
+      .replace('JP MORGAN CHASE BANK NA','J.P. Morgan Chase')
+      .replace('ASAHI DEPOSITORY LLC','Asahi Depository')
+      .replace('STONEX PRECIOUS METALS LLC','StoneX Precious Metals')
+      .replace('TEXAS PRECIOUS METALS, LLC','Texas Precious Metals')
+      .replace('MALCA-AMIT USA, LLC','Malca-Amit USA')
+      .replace('MALCA-AMIT ARMORED, INC.','Malca-Amit Armored')
+      .replace('CNT DEPOSITORY, INC.','CNT Depository')
+      .replace("BRINK'S, INC.","Brink's")
+      .replace('HSBC BANK, USA','HSBC Bank USA')
+      .replace('DELAWARE DEPOSITORY','Delaware Depository');
+  }
+  const auDep=DATA.inventories.comex_gold.latest?.depositories||[];
+  stackedBarH($('#ch-dep-au'), auDep
+    .map(d=>({name:shortDep(d.name), parts:[
+      {k:t('leg_registered'), v:fromToz(d.registered||0, unit), color:cssVar('--comex')},
+      {k:t('leg_pledged'), v:fromToz(d.pledged||0, unit), color:cssVar('--gold-2')},
+      {k:t('leg_eligible'), v:fromToz(d.eligible||0, unit), color:cssVar('--silver-2')}
+    ]}))
+    .sort((a,b)=> (b.parts.reduce((s,p)=>s+p.v,0))-(a.parts.reduce((s,p)=>s+p.v,0))),
+    {fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+  );
+  const agDep=(DATA.inventories.comex_silver.latest?.depositories||[]).filter(d=>(d.total||0)>0);
+  stackedBarH($('#ch-dep-ag'), agDep
+    .map(d=>({name:shortDep(d.name), parts:[
+      {k:t('leg_registered'), v:fromToz(d.registered||0, unit), color:cssVar('--comex')},
+      {k:t('leg_eligible'), v:fromToz(d.eligible||0, unit), color:cssVar('--silver-2')}
+    ]}))
+    .sort((a,b)=> (b.parts.reduce((s,p)=>s+p.v,0))-(a.parts.reduce((s,p)=>s+p.v,0))),
+    {fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+  );
+
+  // SHFE warehouses
+  const wh=DATA.inventories.shfe.warehouses||[];
+  stackedBarH($('#ch-shfe-wh'), wh.map(w=>({
+    name:w.name,
+    parts:[{k:'On warrant', v:fromKg(w.this_kg, unit), color:cssVar('--shfe')}]
+  })), {fmt:v=>fmtAxis(v)+' '+unitLabel(unit)});
+
+  // venue comparison table
+  const tb=$('#tbl-venue-snap');
+  const inv=DATA.inventories, lb=inv.lbma.latest;
+  const rows=[
+    [t('row_lbma_au'), inv.lbma.as_of, fmtQty(lb.gold_toz,unit), t('row_lbma_au_def')],
+    [t('row_lbma_ag'), inv.lbma.as_of, fmtQty(lb.silver_toz,unit), t('row_lbma_ag_def')],
+    [t('row_comex_au'), inv.comex_gold.as_of_report, fmtQty(inv.comex_gold.latest?.totals_toz?.combined,unit), t('row_comex_au_def')],
+    [t('row_comex_au_reg'), inv.comex_gold.as_of_report, fmtQty(inv.comex_gold.latest?.totals_toz?.registered,unit), t('row_comex_au_reg_def')],
+    [t('row_comex_ag'), inv.comex_silver.as_of_report, fmtQty(inv.comex_silver.latest?.totals_toz?.combined,unit), t('row_comex_ag_def')],
+    [t('row_shfe_au'), inv.shfe.as_of, fmtQty(inv.shfe.latest?.gold_kg,unit,{from:'kg'}), t('row_shfe_au_def')],
+    [t('row_shfe_ag'), inv.shfe.as_of, fmtQty(inv.shfe.latest?.silver_kg,unit,{from:'kg'}), t('row_shfe_ag_def')],
+  ];
+  tb.innerHTML='<thead><tr><th>'+t('th_series')+'</th><th>'+t('th_asof')+'</th><th class="n">'+t('th_holdings')+'</th><th>'+t('th_def')+'</th></tr></thead><tbody>'+
+    rows.map(r=>`<tr><td>${r[0]}</td><td class="asof">${fmtD(r[1])||r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join('')+
+    '</tbody>';
+}
+
+
+function renderFutures(){
+  const sec=$('#futures');
+  const t0=t0FromChip(sec);
+  const gcf=DATA.prices.gcf; // [d, close, vol]
+  const sif=DATA.prices.sif;
+  lineChart($('#ch-vol-au'), [
+    {name:t('fut_h_vol_au'), color:cssVar('--comex'), data:gcf.map(r=>[r[0], r[2]]).filter(p=>p[1]>0), fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
+  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), t0, zeroMax:true});
+  lineChart($('#ch-vol-ag'), [
+    {name:t('fut_h_vol_ag'), color:cssVar('--silver'), data:sif.map(r=>[r[0], r[2]]).filter(p=>p[1]>0), fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
+  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), t0, zeroMax:true});
+  lineChart($('#ch-oi'), [
+    {name:t('leg_oi_au'), color:cssVar('--gold'), data:DATA.futures.oi_gold, fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})},
+    {name:t('leg_oi_ag'), color:cssVar('--silver'), data:DATA.futures.oi_silver, axis:'R', fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
+  ], {fmtL:v=>fmtN(v,0), fmtR:v=>fmtN(v,0), yLabelL:t('y_oi_au'), yLabelR:t('y_oi_ag'), t0, zeroMax:true});
+
+  const cl=DATA.futures.lbma_clearing; // month, g moz, g val, g tr, s moz, s val, s tr
+  lineChart($('#ch-clearing'), [
+    {name:t('leg_clear_au'), color:cssVar('--gold'), data:cl.map(r=>[r[0], r[1]]), fmt:v=>t('fmt_moz',{n:fmtN(v,1)})},
+    {name:t('leg_clear_ag'), color:cssVar('--silver'), data:cl.map(r=>[r[0], r[4]]), axis:'R', fmt:v=>t('fmt_moz',{n:fmtN(v,1)})}
+  ], {fmtL:v=>fmtN(v,1), fmtR:v=>fmtN(v,0), yLabelL:t('y_moz_au'), yLabelR:t('y_moz_ag'), t0: t0||rangeAfter('2016-01-01'), zeroMax:true});
+}
+
+function renderPrices(){
+  const sec=$('#prices-sec') || $('#overview');
+  const t0=t0FromChip($('#ch-prices').closest('section'));
+  lineChart($('#ch-prices'), [
+    {name:t('leg_lbma_pm'), color:cssVar('--gold'), data:DATA.prices.lbma_pm, fmt:v=>fmtUSD(v,2)},
+    {name:t('leg_gcf'), color:cssVar('--comex'), data:DATA.prices.gcf.map(r=>[r[0], r[1]]), dashed:true, fmt:v=>fmtUSD(v,1)},
+    {name:t('leg_sif80'), color:cssVar('--silver'), data:DATA.prices.sif.map(r=>[r[0], r[1]*80]), axis:'R', fmt:v=>fmtUSD(v/80,2)}
+  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtUSD(v/80,1), yLabelL:t('y_usd_oz'), yLabelR:t('y_metals'), t0});
+  // SGE vs LBMA in USD
+  // convert SGE CNY/g to USD/oz with daily CNY
+  const cny=new Map(DATA.drivers.cny);
+  function cnyOnOrBefore(d){
+    // walk back a few days
+    let dt=d;
+    for(let i=0;i<10;i++){
+      if(cny.has(dt)) return cny.get(dt);
+      const t=parseD(dt)-86400000;
+      dt=new Date(t).toISOString().slice(0,10);
+    }
+    return null;
+  }
+  const sgeUsd=DATA.prices.sge_pm.map(([d,v])=>{
+    const fx=cnyOnOrBefore(d);
+    return [d, fx? v*U.grams_per_toz/fx : null];
+  }).filter(p=>p[1]!=null);
+  lineChart($('#ch-sge'), [
+    {name:t('leg_lbma_pm'), color:cssVar('--gold'), data:DATA.prices.lbma_pm, fmt:v=>fmtUSD(v,2)},
+    {name:t('leg_sge'), color:cssVar('--sge-au'), data:sgeUsd, dashed:true, fmt:v=>fmtUSD(v,2)}
+  ], {fmtL:v=>fmtUSD(v,0), yLabelL:t('y_usd_oz'), t0: t0||rangeAfter('2023-11-01')});
+
+  // ratio
+  const gmap=new Map(DATA.prices.gcf.map(r=>[r[0], r[1]]));
+  const ratio=DATA.prices.sif.map(([d,v])=>{
+    const g=gmap.get(d); return [d, g&&v? g/v : null];
+  }).filter(p=>p[1]);
+  lineChart($('#ch-ratio'), [
+    {name:t('leg_ratio_comex'), color:cssVar('--gold'), data:ratio, fmt:v=>fmtN(v,1)},
+    {name:t('leg_ratio_clear'), color:cssVar('--lbma'), data:DATA.prices.clearing_implied.map(r=>[r[0], r[3]]), fmt:v=>fmtN(v,1), dashed:true}
+  ], {fmtL:v=>fmtN(v,1), yLabelL:t('g_ratio_t'), t0});
+}
+
+function renderPositioning(){
+  const metal=$('#pos-metal [aria-pressed="true"]')?.dataset.metal || 'gold';
+  const pts=DATA.positioning[metal];
+  const t0=t0FromChip($('#positioning'));
+  const col=metal==='gold'?cssVar('--gold'):cssVar('--silver');
+  lineChart($('#ch-cot-net'), [
+    {name:t('leg_mm_net'), color:cssVar('--comex'), data:pts.map(p=>[p.date, p.managed_money_net]), fmt:v=>fmtN(v,0)},
+    {name:t('leg_prod_net'), color:cssVar('--shfe'), data:pts.map(p=>[p.date, p.producer_net]), fmt:v=>fmtN(v,0)},
+    {name:t('leg_swap_net'), color:cssVar('--lbma'), data:pts.map(p=>[p.date, p.swap_net]), dashed:true, fmt:v=>fmtN(v,0)}
+  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), t0});
+  lineChart($('#ch-cot-mm'), [
+    {name:t('leg_mm_long'), color:cssVar('--up'), data:pts.map(p=>[p.date, p.managed_money_long]), fmt:v=>fmtN(v,0)},
+    {name:t('leg_mm_short'), color:cssVar('--down'), data:pts.map(p=>[p.date, p.managed_money_short]), fmt:v=>fmtN(v,0)},
+    {name:t('leg_oi_r'), color:cssVar('--muted'), data:pts.map(p=>[p.date, p.open_interest]), axis:'R', dashed:true, fmt:v=>fmtN(v,0)}
+  ], {fmtL:v=>fmtN(v,0), fmtR:v=>fmtN(v,0), yLabelL:t('y_contracts'), yLabelR:t('g_oi_t'), t0, zeroMax:true});
+  const last=pts[pts.length-1];
+  $('#cot-latest').innerHTML = last ? t('cot_latest', {
+    metal: t(metal==='gold'?'metal_word_gold':'metal_word_silver'),
+    date: fmtD(last.date),
+    oi: fmtN(last.open_interest,0),
+    mmNet: fmtN(last.managed_money_net,0),
+    mmL: fmtN(last.managed_money_long,0),
+    mmS: fmtN(last.managed_money_short,0),
+    prNet: fmtN(last.producer_net,0),
+    swNet: fmtN(last.swap_net,0),
+    unitHint: t(metal==='gold'?'cot_unit_au':'cot_unit_ag')
+  }) : '';
+}
+
+function renderDrivers(){
+  const t0=t0FromChip($('#drivers'));
+  // gold daily: prefer LBMA PM where available, else GC=F
+  const gcf=DATA.prices.gcf.map(r=>[r[0], r[1]]);
+  const pm=DATA.prices.lbma_pm;
+  lineChart($('#ch-drv-real'), [
+    {name:t('leg_gcf'), color:cssVar('--gold'), data:gcf, fmt:v=>fmtUSD(v,1)},
+    {name:t('leg_lbma_pm'), color:cssVar('--gold-2'), data:pm, dashed:true, fmt:v=>fmtUSD(v,2)},
+    {name:t('leg_real'), color:cssVar('--shfe'), data:DATA.drivers.dfii10, axis:'R', fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
+  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtN(v,2)+'%', yLabelL:t('y_usd_oz'), yLabelR:t('y_pct'), t0});
+  lineChart($('#ch-drv-dollar'), [
+    {name:t('leg_gcf'), color:cssVar('--gold'), data:gcf, fmt:v=>fmtUSD(v,1)},
+    {name:t('leg_dollar'), color:cssVar('--comex'), data:DATA.drivers.dollar, axis:'R', fmt:v=>fmtN(v,2)}
+  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtN(v,1), yLabelL:t('y_usd_oz'), yLabelR:t('y_idx'), t0});
+  lineChart($('#ch-drv-rates'), [
+    {name:t('leg_effr'), color:cssVar('--comex'), data:DATA.drivers.effr, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
+    {name:t('leg_dgs10'), color:cssVar('--shfe'), data:DATA.drivers.dgs10, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
+    {name:t('leg_be'), color:cssVar('--sge'), data:DATA.drivers.breakeven10, dashed:true, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
+  ], {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_pct'), t0});
+  lineChart($('#ch-drv-oil'), [
+    {name:t('leg_gcf'), color:cssVar('--gold'), data:gcf, fmt:v=>fmtUSD(v,1)},
+    {name:t('leg_sif80'), color:cssVar('--silver'), data:DATA.prices.sif.map(r=>[r[0], r[1]*80]), fmt:v=>fmtUSD(v/80,2)},
+    {name:t('leg_wti'), color:cssVar('--shfe'), data:DATA.drivers.wti, axis:'R', fmt:v=>fmtUSD(v,2)}
+  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtUSD(v,0), yLabelL:t('y_metals'), yLabelR:t('y_wti'), t0});
+  lineChart($('#ch-drv-cpi'), [
+    {name:t('leg_cpi'), color:cssVar('--sge'), data:DATA.drivers.cpi_yoy, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
+    {name:t('leg_be'), color:cssVar('--comex'), data:DATA.drivers.breakeven10, dashed:true, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
+  ], {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_pct'), t0: t0||rangeAfter('2018-01-01')});
+}
+
+function renderSources(){
+  const box=$('#src-list');
+  box.innerHTML=DATA.sources.map((s,i)=>`<div class="src"><strong>${i+1}. ${s.name||''}</strong><br>
+    ${s.url?`<a href="${s.url}" target="_blank" rel="noopener">${s.url}</a><br>`:''}
+    ${s.page?`Page: <a href="${s.page}" target="_blank" rel="noopener">${s.page}</a><br>`:''}
+    ${s.accessed?`${t('src_accessed')} ${s.accessed}. `:''}${s.series?s.series+'. ':''}
+    ${s.notes?`<span style="color:var(--muted)">${s.notes}</span>`:''}
+  </div>`).join('');
+  $('#gap-list').innerHTML=(DATA.gaps||[]).map(g=>{
+    const x=gapText(g);
+    return `<div class="gap"><h3>${x.topic}</h3><p class="note" style="margin:0">${x.detail}</p></div>`;
+  }).join('');
+}
+
+function renderAll(){
+  renderKpis();
+  renderInventoryCharts();
+  renderFutures();
+  renderPrices();
+  renderPositioning();
+  renderDrivers();
+}
+
+function init(){
+  applyTheme();
+  applyI18n();
+  $all('[data-theme-btn]').forEach(b=>b.addEventListener('click',()=>{
+    state.theme=b.dataset.themeBtn;
+    localStorage.setItem('gsx-theme', state.theme);
+    applyTheme();
+    renderAll();
+  }));
+  $all('[data-unit-btn]').forEach(b=>b.addEventListener('click',()=>{
+    state.unit=b.dataset.unitBtn;
+    applyUnit();
+  }));
+  $all('[data-lang-btn]').forEach(b=>b.addEventListener('click',()=>{
+    state.lang=b.dataset.langBtn;
+    applyLang();
+  }));
+  $all('.bar nav button').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.go;
+    document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+  bindRanges($('#futures'), renderFutures);
+  bindRanges($('#prices-block'), renderPrices);
+  bindRanges($('#positioning'), renderPositioning);
+  bindRanges($('#drivers'), renderDrivers);
+  $all('#pos-metal button').forEach(b=>b.addEventListener('click',()=>{
+    $all('#pos-metal button').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+    renderPositioning();
+  }));
+  renderSources();
+  applyUnit();
+  window.addEventListener('resize', ()=>{ clearTimeout(window.__r); window.__r=setTimeout(renderAll, 120); });
+}
+// init is started by the boot loader in index.html

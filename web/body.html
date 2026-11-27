@@ -1,0 +1,406 @@
+<div class="wrap">
+  <header class="top">
+    <h1 data-i18n="title">黃金白銀交易所觀察</h1>
+    <p class="sub" data-i18n-html="sub"></p>
+    <p class="note" id="compiled-line"></p>
+  </header>
+
+  <div class="bar">
+    <nav data-i18n-aria="nav_aria" aria-label="章節">
+      <button type="button" data-go="overview" data-i18n="nav_overview">總覽</button>
+      <button type="button" data-go="inventories" data-i18n="nav_inventories">庫存</button>
+      <button type="button" data-go="futures" data-i18n="nav_futures">期貨同場外</button>
+      <button type="button" data-go="options" data-i18n="nav_options">期權</button>
+      <button type="button" data-go="positioning" data-i18n="nav_positioning">持倉</button>
+      <button type="button" data-go="drivers" data-i18n="nav_drivers">影響金價因素</button>
+      <button type="button" data-go="hongkong" data-i18n="nav_hongkong">香港</button>
+      <button type="button" data-go="sources" data-i18n="nav_sources">來源</button>
+    </nav>
+    <div>
+      <span class="lbl" data-i18n="unit_lbl">庫存單位</span>
+      <div class="seg" role="group" data-i18n-aria="unit_aria" aria-label="單位">
+        <button type="button" data-unit-btn="toz" data-i18n="unit_toz_btn">安士</button>
+        <button type="button" data-unit-btn="kg" data-i18n="unit_kg_btn">公斤</button>
+        <button type="button" data-unit-btn="tonnes" aria-pressed="true" data-i18n="unit_tonnes_btn">公噸</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl" data-i18n="theme_lbl">外觀</span>
+      <div class="seg" role="group" data-i18n-aria="theme_aria" aria-label="外觀">
+        <button type="button" data-theme-btn="light" data-i18n="theme_light">淺色</button>
+        <button type="button" data-theme-btn="dark" data-i18n="theme_dark">深色</button>
+        <button type="button" data-theme-btn="auto" aria-pressed="true" data-i18n="theme_auto">自動</button>
+      </div>
+    </div>
+    <div class="lang-seg">
+      <span class="lbl" data-i18n="lang_lbl">語言</span>
+      <div class="seg" role="group" data-i18n-aria="lang_aria" aria-label="語言">
+        <button type="button" data-lang-btn="zh" aria-pressed="true" data-i18n="lang_zh">中文</button>
+        <button type="button" data-lang-btn="en" data-i18n="lang_en">English</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="card" id="overview">
+    <h2 data-i18n="overview">總覽</h2>
+    <p class="lead" data-i18n-html="overview_lead"></p>
+    <details class="glossary-wrap">
+      <summary data-i18n="glossary_title">常用詞彙（畀新手）</summary>
+      <p class="lead" data-i18n="glossary_lead"></p>
+      <dl class="glossary">
+      <div class="glossary-item"><dt data-i18n="g_lbma_t"></dt><dd data-i18n="g_lbma_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_comex_t"></dt><dd data-i18n="g_comex_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_shfe_t"></dt><dd data-i18n="g_shfe_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_sge_t"></dt><dd data-i18n="g_sge_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_hk_t"></dt><dd data-i18n="g_hk_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_fut_t"></dt><dd data-i18n="g_fut_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_opt_t"></dt><dd data-i18n="g_opt_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_oi_t"></dt><dd data-i18n="g_oi_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_reg_t"></dt><dd data-i18n="g_reg_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_real_t"></dt><dd data-i18n="g_real_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_ratio_t"></dt><dd data-i18n="g_ratio_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_oz_t"></dt><dd data-i18n="g_oz_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_mm_t"></dt><dd data-i18n="g_mm_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_clear_t"></dt><dd data-i18n="g_clear_d"></dd></div>
+    </dl>
+    </details>
+    <div id="kpis" class="kpis"></div>
+    <h3 class="panel" style="margin-top:18px" data-i18n="inv_snap_h">庫存速覽 — 唔好將呢啲數字加埋</h3>
+    <div id="inv-kpis" class="kpis"></div>
+    <h3 class="panel" style="margin-top:18px" data-i18n="macro_h">宏觀速覽</h3>
+    <div id="macro-kpis" class="kpis"></div>
+    <details class="explain"><summary data-i18n="exp_overview_kpis"></summary><div data-i18n-html="exp_overview_kpis_html"></div></details>
+  </section>
+
+  <section class="card" id="prices-block">
+    <h2 data-i18n="prices">價格</h2>
+    <p class="lead" data-i18n-html="prices_lead"></p>
+    <div class="chips">
+      <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="1w" data-i18n="range_1w">1星期</button>
+      <button class="pill" type="button" data-range="1m" data-i18n="range_1m">1個月</button>
+      <button class="pill" type="button" data-range="6m" data-i18n="range_6m">6個月</button>
+      <button class="pill" type="button" data-range="1y" data-i18n="range_1y">1年</button>
+      <button class="pill" type="button" data-range="3y" aria-pressed="true" data-i18n="range_3y">3年</button>
+      <button class="pill" type="button" data-range="5y" data-i18n="range_5y">5年</button>
+      <button class="pill" type="button" data-range="10y" data-i18n="range_10y">10年</button>
+      <button class="pill" type="button" data-range="all" data-i18n="range_all">全部</button>
+    </div>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="prices_h_main">黃金同白銀價格</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
+          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_gcf"></span></span>
+          <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_sif80"></span></span>
+        </div>
+        <div id="ch-prices" class="chart tall"></div>
+        <p class="note" data-i18n="note_prices"></p>
+        <details class="explain"><summary data-i18n="exp_prices_h"></summary><div data-i18n-html="exp_prices_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="prices_h_sge">上海金 對 倫敦金</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
+          <span><i class="dot" style="background:var(--sge-au)"></i><span data-i18n="leg_sge"></span></span>
+        </div>
+        <div id="ch-sge" class="chart tall"></div>
+        <p class="note" data-i18n="note_sge"></p>
+        <details class="explain"><summary data-i18n="exp_sge_h"></summary><div data-i18n-html="exp_sge_html"></div></details>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="prices_h_ratio">金銀比</h3>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_ratio_comex"></span></span>
+        <span><i class="dot" style="background:var(--lbma)"></i><span data-i18n="leg_ratio_clear"></span></span>
+      </div>
+      <div id="ch-ratio" class="chart"></div>
+      <p class="note" data-i18n="note_ratio"></p>
+      <details class="explain"><summary data-i18n="exp_ratio_h"></summary><div data-i18n-html="exp_ratio_html"></div></details>
+    </div>
+  </section>
+
+  <section class="card" id="inventories">
+    <h2 data-i18n="inventories">庫存／存貨</h2>
+    <p class="lead" data-i18n-html="inv_lead"></p>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="inv_h_lbma">LBMA 倫敦金庫存量</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_gold_l"></span></span>
+          <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_silver_r"></span></span>
+        </div>
+        <div id="ch-lbma" class="chart"></div>
+        <p class="note" data-i18n="note_lbma"></p>
+        <details class="explain"><summary data-i18n="exp_lbma_h"></summary><div data-i18n-html="exp_lbma_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="inv_h_shfe">上期所在庫倉單</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_shfe_au"></span></span>
+          <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_shfe_ag"></span></span>
+        </div>
+        <div id="ch-shfe" class="chart"></div>
+        <p class="note" data-i18n="note_shfe"></p>
+        <details class="explain"><summary data-i18n="exp_shfe_h"></summary><div data-i18n-html="exp_shfe_html"></div></details>
+      </div>
+    </div>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="inv_h_comex_au">COMEX 黃金庫存（存檔快照）</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_registered"></span></span>
+          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_eligible"></span></span>
+          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_pledged"></span></span>
+          <span><i class="dot" style="background:var(--ink)"></i><span data-i18n="leg_combined"></span></span>
+        </div>
+        <div id="ch-comex-au" class="chart"></div>
+        <p class="note" data-i18n="note_comex_au"></p>
+        <details class="explain"><summary data-i18n="exp_comex_au_h"></summary><div data-i18n-html="exp_comex_au_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="inv_h_comex_ag">COMEX 白銀庫存（存檔快照）</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_registered"></span></span>
+          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_eligible"></span></span>
+          <span><i class="dot" style="background:var(--ink)"></i><span data-i18n="leg_combined"></span></span>
+        </div>
+        <div id="ch-comex-ag" class="chart"></div>
+        <p class="note" data-i18n="note_comex_ag"></p>
+        <details class="explain"><summary data-i18n="exp_comex_ag_h"></summary><div data-i18n-html="exp_comex_ag_html"></div></details>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="inv_h_table">各市場最新庫存對照</h3>
+      <div class="table-wrap"><table class="data" id="tbl-venue-snap"></table></div>
+      <p class="note" data-i18n="note_table"></p>
+      <details class="explain"><summary data-i18n="exp_table_h"></summary><div data-i18n-html="exp_table_html"></div></details>
+    </div>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="inv_h_dep_au">COMEX 黃金：按金庫拆分</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_registered"></span></span>
+          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_pledged"></span></span>
+          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_eligible"></span></span>
+        </div>
+        <div id="ch-dep-au" class="chart" style="height:auto;min-height:220px"></div>
+        <p class="note" data-i18n="note_dep_au"></p>
+        <details class="explain"><summary data-i18n="exp_dep_h"></summary><div data-i18n-html="exp_dep_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="inv_h_dep_ag">COMEX 白銀：按金庫拆分</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_registered"></span></span>
+          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_eligible"></span></span>
+        </div>
+        <div id="ch-dep-ag" class="chart" style="height:auto;min-height:220px"></div>
+        <p class="note" data-i18n="note_dep_ag"></p>
+        <details class="explain"><summary data-i18n="exp_dep_h"></summary><div data-i18n-html="exp_dep_html"></div></details>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="inv_h_shfe_wh">上期所白銀倉庫 — 截至 2026 年 11 月 20 日嗰一週</h3>
+      <div id="ch-shfe-wh" class="chart" style="height:auto;min-height:180px"></div>
+      <p class="note" data-i18n="note_shfe_wh"></p>
+      <details class="explain"><summary data-i18n="exp_shfe_wh_h"></summary><div data-i18n-html="exp_shfe_wh_html"></div></details>
+    </div>
+  </section>
+
+  <section class="card" id="futures">
+    <h2 data-i18n="futures">期貨同場外流量</h2>
+    <p class="lead" data-i18n-html="fut_lead"></p>
+    <div class="chips">
+      <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="1y" data-i18n="range_1y">1年</button>
+      <button class="pill" type="button" data-range="3y" aria-pressed="true" data-i18n="range_3y">3年</button>
+      <button class="pill" type="button" data-range="5y" data-i18n="range_5y">5年</button>
+      <button class="pill" type="button" data-range="10y" data-i18n="range_10y">10年</button>
+      <button class="pill" type="button" data-range="all" data-i18n="range_all">全部</button>
+    </div>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="fut_h_vol_au">COMEX 黃金每日成交量</h3>
+        <div id="ch-vol-au" class="chart"></div>
+        <p class="note" data-i18n="note_vol_au"></p>
+        <details class="explain"><summary data-i18n="exp_vol_au_h"></summary><div data-i18n-html="exp_vol_au_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="fut_h_vol_ag">COMEX 白銀每日成交量</h3>
+        <div id="ch-vol-ag" class="chart"></div>
+        <p class="note" data-i18n="note_vol_ag"></p>
+        <details class="explain"><summary data-i18n="exp_vol_ag_h"></summary><div data-i18n-html="exp_vol_ag_html"></div></details>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="fut_h_oi">COMEX 未平倉合約（CFTC，每週）</h3>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_oi_au"></span></span>
+        <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_oi_ag"></span></span>
+      </div>
+      <div id="ch-oi" class="chart"></div>
+      <p class="note" data-i18n="note_oi"></p>
+      <details class="explain"><summary data-i18n="exp_oi_h"></summary><div data-i18n-html="exp_oi_html"></div></details>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="fut_h_clear">LBMA 清算 — 每日平均劃轉量</h3>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_clear_au"></span></span>
+        <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_clear_ag"></span></span>
+      </div>
+      <div id="ch-clearing" class="chart"></div>
+      <p class="note" data-i18n="note_clear"></p>
+      <details class="explain"><summary data-i18n="exp_clear_h"></summary><div data-i18n-html="exp_clear_html"></div></details>
+    </div>
+    <p class="callout" data-i18n="fut_callout"></p>
+  </section>
+
+  <section class="card" id="options">
+    <h2 data-i18n="options">期權</h2>
+    <p class="lead" data-i18n-html="opt_lead"></p>
+    <div class="venue-grid">
+      <div class="venue"><h3 data-i18n="opt_comex_h"></h3><p data-i18n="opt_comex_p"></p></div>
+      <div class="venue"><h3 data-i18n="opt_shfe_h"></h3><p data-i18n="opt_shfe_p"></p></div>
+      <div class="venue"><h3 data-i18n="opt_hkex_h"></h3><p data-i18n="opt_hkex_p"></p></div>
+      <div class="venue"><h3 data-i18n="opt_lbma_h"></h3><p data-i18n="opt_lbma_p"></p></div>
+    </div>
+    <details class="explain"><summary data-i18n="exp_opt_h"></summary><div data-i18n-html="exp_opt_html"></div></details>
+  </section>
+
+  <section class="card" id="positioning">
+    <h2 data-i18n="positioning">COMEX 持倉（CFTC）</h2>
+    <p class="lead" data-i18n-html="pos_lead"></p>
+    <div class="chips" id="pos-metal">
+      <span class="lbl" data-i18n="metal_lbl">合約</span>
+      <button class="pill" type="button" data-metal="gold" aria-pressed="true" data-i18n="metal_gold">黃金</button>
+      <button class="pill" type="button" data-metal="silver" data-i18n="metal_silver">白銀</button>
+    </div>
+    <div class="chips">
+      <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="1y" data-i18n="range_1y">1年</button>
+      <button class="pill" type="button" data-range="3y" aria-pressed="true" data-i18n="range_3y">3年</button>
+      <button class="pill" type="button" data-range="5y" data-i18n="range_5y">5年</button>
+      <button class="pill" type="button" data-range="10y" data-i18n="range_10y">10年</button>
+      <button class="pill" type="button" data-range="all" data-i18n="range_all">全部</button>
+    </div>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="pos_h_net">淨持倉</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_mm_net"></span></span>
+          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_prod_net"></span></span>
+          <span><i class="dot" style="background:var(--up)"></i><span data-i18n="leg_swap_net"></span></span>
+        </div>
+        <div id="ch-cot-net" class="chart tall"></div>
+        <details class="explain"><summary data-i18n="exp_cot_net_h"></summary><div data-i18n-html="exp_cot_net_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="pos_h_mm">管理資金：好倉同淡倉</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--up)"></i><span data-i18n="leg_mm_long"></span></span>
+          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_mm_short"></span></span>
+          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_oi_r"></span></span>
+        </div>
+        <div id="ch-cot-mm" class="chart tall"></div>
+        <details class="explain"><summary data-i18n="exp_cot_mm_h"></summary><div data-i18n-html="exp_cot_mm_html"></div></details>
+      </div>
+    </div>
+    <p class="note" data-i18n="note_cot"></p>
+    <p class="lead" id="cot-latest"></p>
+  </section>
+
+  <section class="card" id="drivers">
+    <h2 data-i18n="drivers">影響金價嘅因素</h2>
+    <p class="lead" data-i18n-html="drv_lead"></p>
+    <div class="chips">
+      <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="1y" data-i18n="range_1y">1年</button>
+      <button class="pill" type="button" data-range="3y" aria-pressed="true" data-i18n="range_3y">3年</button>
+      <button class="pill" type="button" data-range="5y" data-i18n="range_5y">5年</button>
+      <button class="pill" type="button" data-range="10y" data-i18n="range_10y">10年</button>
+      <button class="pill" type="button" data-range="all" data-i18n="range_all">全部</button>
+    </div>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="drv_h_real">金價 對 10 年期實質利率</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
+          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_real"></span></span>
+        </div>
+        <div id="ch-drv-real" class="chart tall"></div>
+        <p class="note" data-i18n="note_real"></p>
+        <details class="explain"><summary data-i18n="exp_real_h"></summary><div data-i18n-html="exp_real_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="drv_h_dollar">金價 對 美元廣指數</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
+          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_dollar"></span></span>
+        </div>
+        <div id="ch-drv-dollar" class="chart tall"></div>
+        <p class="note" data-i18n-html="note_dollar"></p>
+        <details class="explain"><summary data-i18n="exp_dollar_h"></summary><div data-i18n-html="exp_dollar_html"></div></details>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="drv_h_rates">政策利率、10 年期債息同盈虧平衡通脹</h3>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_effr"></span></span>
+        <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_dgs10"></span></span>
+        <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_be"></span></span>
+      </div>
+      <div id="ch-drv-rates" class="chart"></div>
+      <p class="note" data-i18n="note_rates"></p>
+      <details class="explain"><summary data-i18n="exp_rates_h"></summary><div data-i18n-html="exp_rates_html"></div></details>
+    </div>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="drv_h_oil">金銀 對 原油（WTI）</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
+          <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_sif80"></span></span>
+          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_wti"></span></span>
+        </div>
+        <div id="ch-drv-oil" class="chart tall"></div>
+        <p class="note" data-i18n="note_oil"></p>
+        <details class="explain"><summary data-i18n="exp_oil_h"></summary><div data-i18n-html="exp_oil_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="drv_h_cpi">通脹：消費物價指數 對 10 年期盈虧平衡通脹率</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_cpi"></span></span>
+          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_be"></span></span>
+        </div>
+        <div id="ch-drv-cpi" class="chart tall"></div>
+        <p class="note" data-i18n="note_cpi"></p>
+        <details class="explain"><summary data-i18n="exp_cpi_h"></summary><div data-i18n-html="exp_cpi_html"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="hongkong">
+    <h2 data-i18n="hongkong">香港同上海 — 而家實際上市嘅產品</h2>
+    <p class="lead" data-i18n-html="hk_lead"></p>
+    <div class="venue-grid">
+      <div class="venue"><h3 data-i18n="hk_hkex_h"></h3><p data-i18n-html="hk_hkex_p"></p></div>
+      <div class="venue"><h3 data-i18n="hk_cgse_h"></h3><p data-i18n="hk_cgse_p"></p></div>
+      <div class="venue"><h3 data-i18n="hk_sge_h"></h3><p data-i18n-html="hk_sge_p"></p></div>
+      <div class="venue"><h3 data-i18n="hk_shfe_h"></h3><p data-i18n="hk_shfe_p"></p></div>
+    </div>
+    <details class="explain"><summary data-i18n="exp_hk_h"></summary><div data-i18n-html="exp_hk_html"></div></details>
+  </section>
+
+  <section class="card" id="sources">
+    <h2 data-i18n="sources">來源、空缺同點樣更新</h2>
+    <p class="lead" data-i18n-html="src_lead"></p>
+    <h3 data-i18n="src_gaps_h">未能取得嘅資料</h3>
+    <div id="gap-list"></div>
+    <h3 style="margin-top:18px" data-i18n="src_refresh_h">之後點樣手動更新 COMEX</h3>
+    <p class="note" data-i18n-html="src_refresh_p">If the CME site is reachable in a browser, save <a href="https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls" target="_blank" rel="noopener">Gold_Stocks.xls</a> and <a href="https://www.cmegroup.com/delivery_reports/Silver_stocks.xls" target="_blank" rel="noopener">Silver_stocks.xls</a> into <code>data/history/comex/</code>, plus delivery notices if needed, then run <code>scripts/update.py</code> in the repository. Official starting points for the other venues are listed below.</p>
+    <h3 style="margin-top:18px" data-i18n="src_list_h">來源清單</h3>
+    <div id="src-list"></div>
+  </section>
+
+  <footer data-i18n="footer"></footer>
+</div>

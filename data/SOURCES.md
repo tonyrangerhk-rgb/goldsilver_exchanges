@@ -1,0 +1,137 @@
+# Sources — Gold & Silver Exchanges Dashboard
+
+Compiled: 2026-11-24 13:42 HKT (Asia/Hong_Kong, UTC+8).
+Every figure on the dashboard comes from a file fetched on this date. Nothing is invented.
+
+## 1. World Gold Council / LBMA gold prices and SGE benchmark
+- **url:** https://fsapi.gold.org/api/goldprice/v13/chart/main?period=10y
+- **page:** https://www.gold.org/goldhub/data/gold-prices
+- **accessed:** 2026-11-24
+- **series:** LBMA Gold Price AM/PM in USD, GBP, EUR; SGE AM/PM in CNY per gram; 10-year and 3-year windows, as-of 2026-11-23
+- **notes:** WGC redistributes the LBMA Gold Price (administered auction, formerly the London PM fix). SGE series are the Shanghai Gold Exchange AM/PM benchmarks in Chinese yuan per gram, not USD/oz. The 10-year 'main' feed is a lower-frequency sample (about 40 observations per year) starting 2016-11-23; the 3-year feed is denser. Daily COMEX futures (below) are used where a full daily path is needed. Licensed full daily LBMA history was not available as a free download.
+
+## 2. Yahoo Finance chart API — COMEX front-month gold and silver futures
+- **url:** https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1d&range=10y
+- **url_silver:** https://query1.finance.yahoo.com/v8/finance/chart/SI=F?interval=1d&range=10y
+- **accessed:** 2026-11-24
+- **series:** GC=F and SI=F daily OHLC and volume, plus last trade at fetch time
+- **notes:** These are COMEX futures, not the LBMA Gold or Silver Price. GC=F was quoted as 'Gold Dec 26' and SI=F as 'Silver Dec 26' at fetch time. The 24 Nov 2026 print is an in-progress session last trade (fetched about 13:23 HKT), not the official daily settlement. Volume on that date is therefore a partial session. Used for daily silver (no free LBMA silver history was obtained), COMEX volume, and a long daily gold path to sit beside macro drivers.
+
+## 3. US Treasury 10-year CMT (source of FRED DGS10)
+- **url:** https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve
+- **accessed:** 2026-11-24
+- **series:** Daily Treasury par yield curve, 10 Yr column, 2020–2026
+- **notes:** FRED fredgraph.csv timed out from this environment; official Treasury CSV used instead. This is the underlying series for FRED DGS10.
+
+## 4. US Treasury 10-year real yield / TIPS (source of FRED DFII10)
+- **url:** https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve
+- **accessed:** 2026-11-24
+- **series:** Daily Treasury real yield curve, 10 YR column, 2020–2026
+- **notes:** Official Treasury CSV used because FRED downloads were unreachable. This is the underlying series for FRED DFII10. The 10-year real yield is typically the most closely watched macro driver for gold.
+
+## 5. 10-year breakeven inflation (constructed)
+- **url:** https://home.treasury.gov/resource-center/data-chart-center/interest-rates/
+- **accessed:** 2026-11-24
+- **series:** Treasury 10-year CMT minus Treasury 10-year real yield, daily
+- **notes:** Constructed from the two official Treasury curves above. This is the same concept as FRED T10YIE but is not the FRED series file (which could not be downloaded).
+
+## 6. NY Fed Effective Federal Funds Rate (EFFR)
+- **url:** https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-11-24
+- **accessed:** 2026-11-24
+- **series:** EFFR percentRate, daily
+- **notes:** Used instead of FRED DFF (Board effective federal funds rate). EFFR is the official New York Fed volume-weighted median; it tracks DFF very closely but is not the same series identifier.
+
+## 7. EIA Cushing WTI spot (source of FRED DCOILWTICO)
+- **url:** https://www.eia.gov/dnav/pet/hist_xls/RWTCd.xls
+- **accessed:** 2026-11-24
+- **series:** Cushing, OK WTI Spot Price FOB, dollars per barrel, daily
+- **notes:** Official EIA Excel file. This is the source series for FRED DCOILWTICO.
+
+## 8. Fed H.10 Nominal Broad Dollar Index (goods and services)
+- **url:** https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip
+- **accessed:** 2026-11-24
+- **series:** JRXWTFB_N.B, daily, Index Jan 2006=100 (FRED DTWEXBGS equivalent)
+- **notes:** This is the Federal Reserve Board Nominal Broad Dollar Index (goods and services), not the ICE U.S. Dollar Index (DXY). The XML unit tag still says 1997 in places, but the series begins at 101.4 on 2006-01-02 and the 2026-11-13 value of 122.6503 matches FRED DTWEXBGS (Index Jan 2006=100). Holiday sentinels of -9999 were dropped.
+
+## 9. Fed H.10 China / Yuan Renminbi (CNY per USD)
+- **url:** https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip
+- **accessed:** 2026-11-24
+- **series:** RXI_N.B.CH, daily, currency units per US dollar
+- **notes:** Used only to express the SGE gold benchmark (CNY/gram) in USD per troy ounce. Rate is CNY per USD.
+
+## 10. BLS CPI-U seasonally adjusted (CUSR0000SA0, FRED CPIAUCSL equivalent)
+- **url:** https://api.bls.gov/publicAPI/v2/timeseries/data/CUSR0000SA0?startyear=2018&endyear=2026
+- **accessed:** 2026-11-24
+- **series:** Monthly SA CPI-U index, Jan 2018–Oct 2026
+- **notes:** Official BLS Public API. CUSR0000SA0 is the same concept as FRED CPIAUCSL. Year-over-year change is computed from this official index, not downloaded as a separate series.
+
+## 11. LBMA London Vault Holdings (monthly)
+- **url:** https://cdn.lbma.org.uk/downloads/LBMA-London-Vault-Holdings-Data-October-2026.xlsx
+- **page:** https://www.lbma.org.uk/prices-and-data/london-vault-data
+- **accessed:** 2026-11-24
+- **series:** Month-end gold and silver holdings, thousand troy ounces, Jul 2016–Oct 2026
+- **notes:** Gold includes commercial vaults inside the M25 and Bank of England gold. Silver is commercial vaults only (BoE does not hold silver). Published about one month in arrears. November 2026 file was not yet available (CDN 403). Figures are not COMEX or SHFE inventories and must not be added together.
+
+## 12. LBMA Clearing Data (monthly daily averages)
+- **url:** https://cdn.lbma.org.uk/downloads/LBMA-Clearing-Data-September-2026.xlsx
+- **page:** https://www.lbma.org.uk/prices-and-data/clearing-data
+- **accessed:** 2026-11-24
+- **series:** Daily-average ounces, US$ value and number of transfers, gold and silver, Oct 1996–Sep 2026
+- **notes:** OTC wholesale clearing among LPMCL members — not futures volume and not physical 'deliveries' in the COMEX/SHFE sense. Includes book transfers, physical shipments by clearers, and transfers over BoE accounts. Excludes allocations against unallocated accounts. October and November 2026 files were not yet published (CDN 403). Implied average prices are value ÷ ounces, computed from the official columns, and are a monthly average — not the LBMA Gold/Silver Price.
+
+## 13. SHFE weekly warehouse stocks (AU / AG)
+- **url:** https://www.shfe.com.cn/reports/tradedata/dailyandweeklydata/?query_params=weeklystock
+- **accessed:** 2026-11-24
+- **series:** On-warrant stocks, kilograms, weekly Fridays 2026 (available weeks)
+- **notes:** Gold is published as a single on-warrant total (no warehouse breakdown in the English weekly report). Silver is listed by warehouse (Shanghai and Guangdong in recent weeks). Units are kilograms. These are SHFE futures delivery warehouse warrants, not SGE inventory and not London or COMEX stocks. Some holiday weeks return 404 and are omitted.
+
+## 14. COMEX Daily Metal Stocks (Gold / Silver) via Internet Archive
+- **url:** https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls
+- **url_silver:** https://www.cmegroup.com/delivery_reports/Silver_stocks.xls
+- **archive:** https://web.archive.org/web/*/https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls
+- **accessed:** 2026-11-24
+- **series:** Registered, pledged, eligible and combined stocks by depository, troy ounces
+- **notes:** cmegroup.com returned HTTP 403 to this environment. Files were retrieved from Internet Archive snapshots of the official CME daily Excel reports. Report Date and Activity Date are those printed on each file. Combined total includes registered, pledged and eligible stocks for both the standard Gold (GC) contract and the Gold Enhanced Delivery (4GC) contract where that note appears. Registered metal is eligible and in position for delivery against futures; eligible metal is in a licensed depository but not registered for delivery. These figures are not London vault holdings or SHFE warrants. CME does not publish a long official history; the time series here is only the archived snapshots we could fetch. To refresh, drop a newly downloaded official .xls into gsx-data/raw/.
+
+## 15. CFTC Disaggregated Commitments of Traders, COMEX gold
+- **url:** https://publicreporting.cftc.gov/resource/72hh-3qpy.json
+- **page:** https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm
+- **accessed:** 2026-11-24
+- **series:** Futures-only, contract market code 088691, weekly
+- **notes:** Positioning (open interest by trader category), not volume and not deliveries. Managed money is typically hedge funds / CTAs; producer/merchant is typically commercials hedging physical exposure. Figures are number of futures contracts (COMEX gold is 100 troy oz; silver is 5,000 troy oz).
+
+## 16. CFTC Disaggregated Commitments of Traders, COMEX silver
+- **url:** https://publicreporting.cftc.gov/resource/72hh-3qpy.json
+- **page:** https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm
+- **accessed:** 2026-11-24
+- **series:** Futures-only, contract market code 084691, weekly
+- **notes:** Positioning (open interest by trader category), not volume and not deliveries. Managed money is typically hedge funds / CTAs; producer/merchant is typically commercials hedging physical exposure. Figures are number of futures contracts (COMEX gold is 100 troy oz; silver is 5,000 troy oz).
+
+## Official URLs the user can drop in later
+
+If CME is reachable from a browser, save these into `gsx-data/raw/` and rebuild:
+
+- https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls
+- https://www.cmegroup.com/delivery_reports/Silver_stocks.xls
+- https://www.cmegroup.com/solutions/clearing/operations-and-deliveries/nymex-delivery-notices.html
+- https://www.cmegroup.com/market-data/volume-open-interest.html
+
+LBMA monthly updates (usually published on the fifth business day):
+
+- https://www.lbma.org.uk/prices-and-data/london-vault-data
+- https://www.lbma.org.uk/prices-and-data/clearing-data
+
+SHFE weekly stocks (Friday dates):
+
+- https://www.shfe.com.cn/data/tradedata/future/stockdata/weeklystock_YYYYMMDD/EN/all.html
+
+## Unit conventions
+
+- 1 troy ounce = 31.1034768 grams.
+- 1 kilogram = 32.15074657 troy ounces.
+- 1 metric tonne = 32150.74656863 troy ounces.
+- COMEX reports stocks in troy ounces.
+- LBMA vault files are in thousand troy ounces.
+- SHFE warehouse stocks are in kilograms (on warrant).
+- SGE gold benchmarks in the WGC feed are in CNY per gram.
+- Do not add inventories across venues.
