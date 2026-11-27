@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-11-27 00:07 HKT",
-    "compiled_at_iso": "2026-11-27T00:07:30+08:00",
+    "compiled_at_hkt": "2026-11-27 18:06 HKT",
+    "compiled_at_iso": "2026-11-27T18:06:25+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -10,58 +10,58 @@
       "toz_per_tonne": 32150.746569,
       "grams_per_toz": 31.103477
     },
-    "anchor_date": "2026-11-26",
-    "as_of_hkt": "2026-11-26 (Asia/Hong_Kong)"
+    "anchor_date": "2026-11-27",
+    "as_of_hkt": "2026-11-27 (Asia/Hong_Kong)"
   },
   "kpis": {
     "lbma_gold_pm_usd": {
-      "date": "2026-11-25",
-      "value": 3466.35
+      "date": "2026-11-26",
+      "value": 3578.9
     },
     "lbma_gold_am_usd": {
-      "date": "2026-11-25",
-      "value": 3533.2
+      "date": "2026-11-26",
+      "value": 3562.4
     },
     "comex_gold_fut_usd": {
-      "date": "2026-11-26",
-      "value": 3598.300048828125,
+      "date": "2026-11-27",
+      "value": 3705.89990234375,
       "info": {
         "symbol": "GC=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Gold Dec 26",
         "currency": "USD",
-        "regularMarketPrice": 3598.3,
-        "regularMarketTimeUtc": "2026-11-26T15:51:37+00:00",
-        "regularMarketTimeHkt": "2026-11-26 23:51 HKT"
+        "regularMarketPrice": 3705.9,
+        "regularMarketTimeUtc": "2026-11-27T09:50:40+00:00",
+        "regularMarketTimeHkt": "2026-11-27 17:50 HKT"
       }
     },
     "comex_silver_fut_usd": {
-      "date": "2026-11-26",
-      "value": 41.814998626708984,
+      "date": "2026-11-27",
+      "value": 44.59000015258789,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Silver Dec 26",
         "currency": "USD",
-        "regularMarketPrice": 41.815,
-        "regularMarketTimeUtc": "2026-11-26T15:51:02+00:00",
-        "regularMarketTimeHkt": "2026-11-26 23:51 HKT"
+        "regularMarketPrice": 44.59,
+        "regularMarketTimeUtc": "2026-11-27T09:50:40+00:00",
+        "regularMarketTimeHkt": "2026-11-27 17:50 HKT"
       }
     },
     "au_ag_ratio_comex": {
-      "value": 86.05285584129471,
+      "value": 83.11056043198217,
       "basis": "COMEX GC=F ÷ SI=F",
-      "as_of": "2026-11-26"
+      "as_of": "2026-11-27"
     },
     "sge_gold_pm_cny_per_g": {
-      "date": "2026-11-25",
-      "value": 755.85
+      "date": "2026-11-26",
+      "value": 765.96
     },
     "sge_gold_pm_usd_per_toz": {
-      "value": 3520.976926655684,
-      "note": "SGE PM 755.85 CNY/g on 2026-11-25 converted with H.10 CNY per USD 6.677 on 2026-11-20."
+      "value": 3568.0723513146627,
+      "note": "SGE PM 765.96 CNY/g on 2026-11-26 converted with H.10 CNY per USD 6.677 on 2026-11-20."
     },
     "effr": {
       "date": "2026-11-24",
@@ -929,65 +929,65 @@
       ]
     },
     "shfe": {
-      "as_of": "2026-11-20",
+      "as_of": "2026-11-27",
       "latest": {
-        "week": "2026-11-20",
-        "file": "weeklystock_20261120_EN.html",
-        "gold_kg": 119895.0,
-        "silver_kg": 1262431.0,
+        "week": "2026-11-27",
+        "file": "weeklystock_20261127_EN.html",
+        "gold_kg": 119892.0,
+        "silver_kg": 1212051.0,
         "silver_warehouses": [
           {
             "name": "Shanghai CMST Wusong",
-            "prev_kg": 154704.0,
-            "this_kg": 143582.0,
-            "chg_kg": -11122.0
+            "prev_kg": 143582.0,
+            "this_kg": 135431.0,
+            "chg_kg": -8151.0
           },
           {
             "name": "Sinotrans Eastern Hongqiao",
-            "prev_kg": 204737.0,
-            "this_kg": 189060.0,
-            "chg_kg": -15677.0
+            "prev_kg": 189060.0,
+            "this_kg": 173306.0,
+            "chg_kg": -15754.0
           },
           {
             "name": "CAC",
-            "prev_kg": 718213.0,
-            "this_kg": 689066.0,
-            "chg_kg": -29147.0
+            "prev_kg": 689066.0,
+            "this_kg": 673538.0,
+            "chg_kg": -15528.0
           },
           {
             "name": "Guangdong Shengzhen Vpower",
-            "prev_kg": 258926.0,
-            "this_kg": 240723.0,
-            "chg_kg": -18203.0
+            "prev_kg": 240723.0,
+            "this_kg": 229776.0,
+            "chg_kg": -10947.0
           }
         ],
-        "gold_prev_kg": 118404.0,
-        "gold_chg_kg": 1491.0
+        "gold_prev_kg": 119895.0,
+        "gold_chg_kg": -3.0
       },
       "warehouses": [
         {
           "name": "Shanghai CMST Wusong",
-          "prev_kg": 154704.0,
-          "this_kg": 143582.0,
-          "chg_kg": -11122.0
+          "prev_kg": 143582.0,
+          "this_kg": 135431.0,
+          "chg_kg": -8151.0
         },
         {
           "name": "Sinotrans Eastern Hongqiao",
-          "prev_kg": 204737.0,
-          "this_kg": 189060.0,
-          "chg_kg": -15677.0
+          "prev_kg": 189060.0,
+          "this_kg": 173306.0,
+          "chg_kg": -15754.0
         },
         {
           "name": "CAC",
-          "prev_kg": 718213.0,
-          "this_kg": 689066.0,
-          "chg_kg": -29147.0
+          "prev_kg": 689066.0,
+          "this_kg": 673538.0,
+          "chg_kg": -15528.0
         },
         {
           "name": "Guangdong Shengzhen Vpower",
-          "prev_kg": 258926.0,
-          "this_kg": 240723.0,
-          "chg_kg": -18203.0
+          "prev_kg": 240723.0,
+          "this_kg": 229776.0,
+          "chg_kg": -10947.0
         }
       ],
       "series": [
@@ -1195,6 +1195,11 @@
           "2026-11-20",
           119895.0,
           1262431.0
+        ],
+        [
+          "2026-11-27",
+          119892.0,
+          1212051.0
         ]
       ]
     },
@@ -5280,12 +5285,12 @@
         3667.55
       ],
       [
-        "2026-11-24",
-        3623.5
-      ],
-      [
         "2026-11-25",
         3466.35
+      ],
+      [
+        "2026-11-26",
+        3578.9
       ]
     ],
     "lbma_am": [
@@ -6810,12 +6815,12 @@
         3617.75
       ],
       [
-        "2026-11-24",
-        3622.55
-      ],
-      [
         "2026-11-25",
         3533.2
+      ],
+      [
+        "2026-11-26",
+        3562.4
       ]
     ],
     "sge_pm": [
@@ -8284,12 +8289,12 @@
         779.52
       ],
       [
-        "2026-11-24",
-        777.76
-      ],
-      [
         "2026-11-25",
         755.85
+      ],
+      [
+        "2026-11-26",
+        765.96
       ]
     ],
     "sge_am": [
@@ -9758,12 +9763,12 @@
         771.27
       ],
       [
-        "2026-11-24",
-        785.18
-      ],
-      [
         "2026-11-25",
         764.67
+      ],
+      [
+        "2026-11-26",
+        768.24
       ]
     ],
     "gcf": [
@@ -22340,12 +22345,12 @@
       [
         "2026-11-25",
         3535.8,
-        221635
+        124601
       ],
       [
-        "2026-11-26",
-        3598.3,
-        76225
+        "2026-11-27",
+        3705.8999,
+        149174
       ]
     ],
     "sif": [
@@ -34917,12 +34922,12 @@
       [
         "2026-11-25",
         40.052,
-        82
+        48110
       ],
       [
-        "2026-11-26",
-        41.815,
-        29368
+        "2026-11-27",
+        44.59,
+        62396
       ]
     ],
     "clearing_implied": [
@@ -127989,19 +127994,19 @@
   "fetch_status": {
     "wgc": {
       "status": "ok",
-      "as_of": "2026-11-25",
+      "as_of": "2026-11-26",
       "note": null,
       "url": "https://fsapi.gold.org/api/goldprice/v13/chart/main?period=10y"
     },
     "yahoo_gcf": {
       "status": "ok",
-      "as_of": "2026-11-26",
+      "as_of": "2026-11-27",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1d&range=10y"
     },
     "yahoo_sif": {
       "status": "ok",
-      "as_of": "2026-11-26",
+      "as_of": "2026-11-27",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SI=F?interval=1d&range=10y"
     },
@@ -128067,20 +128072,20 @@
     },
     "shfe": {
       "status": "ok",
-      "as_of": "2026-11-20",
-      "note": "no new weeks; history reused",
+      "as_of": "2026-11-27",
+      "note": "1 new week file(s)",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "comex_gold": {
+    "Gold_Stocks_20250408.xls": {
       "status": "ok",
-      "as_of": "2026-11-25",
-      "note": "kept existing history; archive listing failed: HTTPSConnectionPool(host='web.archive.org', port=443): Max retries exceeded with url: /cdx/search/cdx?url=https%3A%2F%2Fwww.cmegroup.com%2Fdelivery_reports%2FGold_Stocks.xls&output=json&fl=t...",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "comex_silver": {
+    "Silver_stocks_20260218.xls": {
       "status": "ok",
-      "as_of": "2026-11-25",
-      "note": "kept existing history; archive listing failed: HTTPSConnectionPool(host='web.archive.org', port=443): Max retries exceeded with url: /cdx/search/cdx?url=https%3A%2F%2Fwww.cmegroup.com%2Fdelivery_reports%2FSilver_stocks.xls&output=json&fl...",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Silver_stocks.xls"
     }
   }
