@@ -135,20 +135,66 @@ function attachTip(host){
   return tip;
 }
 
+
+/* ---------- single source of truth for series styling ----------
+   Every line / bar colour, dash style and label comes from here.
+   Legends are generated from the series a chart actually draws, so a
+   legend swatch, plotted line and tooltip dot can never disagree. */
+const SERIES = {
+  lbma_pm:{c:'--gold'}, gcf:{c:'--comex',dash:1}, sif80:{c:'--silver'}, sge:{c:'--sge-au',dash:1},
+  ratio_comex:{c:'--gold'}, ratio_clear:{c:'--comex',dash:1},
+  gold_l:{c:'--gold'}, silver_r:{c:'--silver'}, shfe_au:{c:'--gold'}, shfe_ag:{c:'--silver'},
+  registered:{c:'--comex'}, eligible:{c:'--muted'}, pledged:{c:'--down'}, combined:{c:'--ink',dash:1,w:1.5},
+  onwarrant:{c:'--shfe'},
+  oi_au:{c:'--gold'}, oi_ag:{c:'--silver'}, clear_au:{c:'--gold'}, clear_ag:{c:'--silver'},
+  vol_au:{c:'--comex',l:'fut_h_vol_au'}, vol_ag:{c:'--silver',l:'fut_h_vol_ag'},
+  mm_net:{c:'--comex'}, prod_net:{c:'--down'}, swap_net:{c:'--up',dash:1},
+  mm_long:{c:'--up'}, mm_short:{c:'--down'}, oi_r:{c:'--muted',dash:1},
+  real:{c:'--down'}, dollar:{c:'--hk'}, effr:{c:'--comex'}, dgs10:{c:'--down'},
+  be:{c:'--lbma',dash:1}, wti:{c:'--shfe'}, cpi:{c:'--sge'},
+  lease_silver:{c:'--silver'}, lease_gold:{c:'--gold'}
+};
+function resolveSeries(s){
+  const d=SERIES[s.id];
+  if(!d) return s;
+  return Object.assign({}, s, {
+    name: t(d.l || ('leg_'+s.id)),
+    color: cssVar(d.c),
+    dashed: !!d.dash,
+    width: d.w
+  });
+}
+function swatch(color, o={}){
+  if(o.bar) return `<svg class="sw" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><rect x="0" y="1" width="12" height="8" rx="2" fill="${color}"/></svg>`;
+  if(o.small) return `<svg class="sw" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="${color}" stroke-width="${o.width||2.5}" ${o.dashed?'stroke-dasharray="4 3"':''} stroke-linecap="round"/></svg>`;
+  return `<svg class="sw" width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1.5" y1="5" x2="22.5" y2="5" stroke="${color}" stroke-width="${o.width||2.5}" ${o.dashed?'stroke-dasharray="5 4"':''} stroke-linecap="round"/></svg>`;
+}
+function fillLegend(host, items, o={}){
+  const el = host && host.id ? document.querySelector('[data-legend-for="'+host.id+'"]') : null;
+  if(!el) return;
+  el.innerHTML = items.map(s=>`<span class="lg">${swatch(s.color,{dashed:s.dashed,width:s.width,bar:o.bar})}<span>${s.name}</span></span>`).join('');
+}
+
 function lineChart(host, series, opt={}){
-  // series: [{name,color,data:[[date,value],...], axis:'L'|'R', dashed, width}]
+  // series: [{id,data:[[date,value],...], axis:'L'|'R', fmt}] — style comes from SERIES[id]
+  series = series.map(resolveSeries);
   const W = host.clientWidth || 640;
   const H = host.clientHeight || 280;
   const m={l: opt.leftPad || 62, r: opt.rightPad || (series.some(s=>s.axis==='R')?62:18), t: 18, b: 32};
   const pw=W-m.l-m.r, ph=H-m.t-m.b;
   const all=[];
   series.forEach(s=>s.data.forEach(p=>{ if(p[1]!=null) all.push(p); }));
-  if(!all.length){ host.innerHTML='<p class="note">'+t('no_data')+'</p>'; return; }
+  if(!all.length){ host.innerHTML='<p class="note">'+t('no_data')+'</p>'; fillLegend(host,[]); return; }
   let t0=opt.t0, t1=opt.t1;
   const times=all.map(p=>parseD(p[0])).filter(Number.isFinite);
-  if(t0==null) t0=Math.min(...times);
-  if(t1==null) t1=Math.max(...times);
+  const dataMin=Math.min(...times), dataMax=Math.max(...times);
+  if(t1==null) t1=dataMax;
+  if(opt.span!=null) t0 = t1 - opt.span;
+  else if(t0==null) t0=dataMin;
+  if(t1<t0){ const tmp=t0; t0=t1; t1=tmp; }
   if(t1===t0) t1=t0+86400000;
+  const vis=all.filter(p=>{ const tm=parseD(p[0]); return Number.isFinite(tm) && tm>=t0 && tm<=t1; });
+  if(!vis.length){ host.innerHTML='<p class="note">'+t('no_data_in_window')+'</p>'; return; }
   const x=t=> m.l + ((t-t0)/(t1-t0))*pw;
   const groups={L:series.filter(s=>s.axis!=='R'), R:series.filter(s=>s.axis==='R')};
   function domain(list){
@@ -159,6 +205,7 @@ function lineChart(host, series, opt={}){
     }));
     if(!vals.length) return yTicks(0,1);
     let lo=Math.min(...vals), hi=Math.max(...vals);
+    if(opt.includeZero){ lo=Math.min(lo,0); hi=Math.max(hi,0); }
     if(opt.zeroMax){
       if(lo>0) lo=0;
       const pad=(hi-lo)*0.06 || Math.abs(hi)*0.06 || 1;
@@ -190,14 +237,16 @@ function lineChart(host, series, opt={}){
   }
   // x ticks ~ 6
   const xt=[];
-  for(let i=0;i<=5;i++){
-    const t=t0+(t1-t0)*i/5;
+  const nXt = W<480 ? 2 : 5;
+  for(let i=0;i<=nXt;i++){
+    const t=t0+(t1-t0)*i/nXt;
     xt.push(t);
   }
-  xt.forEach(t=>{
+  xt.forEach((t,i)=>{
     const xx=x(t);
     const ds=new Date(t).toISOString().slice(0,10);
-    g+=`<text x="${xx}" y="${H-8}" text-anchor="middle" font-size="11" fill="${ink}">${fmtD(ds)}</text>`;
+    const anc=(i===xt.length-1 && m.r<50)?'end':'middle'; // keep the last date inside the SVG
+    g+=`<text x="${xx+(anc==='end'?8:0)}" y="${H-8}" text-anchor="${anc}" font-size="11" fill="${ink}">${fmtD(ds)}</text>`;
   });
   if(opt.yLabelL) g+=`<text x="${m.l}" y="11" text-anchor="start" font-size="10" fill="${ink}">${opt.yLabelL}</text>`;
   if(opt.yLabelR) g+=`<text x="${W-m.r}" y="11" text-anchor="end" font-size="10" fill="${ink}">${opt.yLabelR}</text>`;
@@ -215,12 +264,20 @@ function lineChart(host, series, opt={}){
     let d='';
     pts.forEach((p,i)=>{ d+=(i?'L':'M')+x(p.t).toFixed(1)+','+y(p.v,s.axis).toFixed(1)+' '; });
     const dash=s.dashed?'stroke-dasharray="5 4"':'';
-    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width||2}" ${dash} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(pts.length>1){
+      g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width||2}" ${dash} stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    if(pts.length<=3){
+      pts.forEach(p=>{
+        g+=`<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.v,s.axis).toFixed(1)}" r="3.2" fill="${s.color}"/>`;
+      });
+    }
     paths.push({s,pts});
   });
   g+=`<line class="cl" x1="0" x2="0" y1="${m.t}" y2="${m.t+ph}" stroke="${ink}" stroke-dasharray="4 3" visibility="hidden"/>`;
   g+=`<rect class="ov" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
   host.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${g}</svg>`;
+  fillLegend(host, series);
   const tip=attachTip(host);
   const cl=host.querySelector('.cl');
   const ov=host.querySelector('.ov');
@@ -245,20 +302,26 @@ function lineChart(host, series, opt={}){
       // only show if close in time (3 days)
       if(bd<=3*86400000){
         const fmt=P.s.fmt || opt.fmtTip || (v=>fmtN(v));
-        html+=`<div><span style="color:${P.s.color}">●</span> ${P.s.name}: ${fmt(q.v)}</div>`;
+        html+=`<div>${swatch(P.s.color,{dashed:P.s.dashed,width:P.s.width,small:true})}<span>${P.s.name}: ${fmt(q.v)}</span></div>`;
       }
     });
     tip.innerHTML=html; tip.style.display='block';
     const tw=tip.offsetWidth, th=tip.offsetHeight;
     let left=x(bestT)+10, top=m.t+8;
     if(left+tw>W-4) left=x(bestT)-tw-10;
+    if(left<4) left=4;
     tip.style.left=left+'px'; tip.style.top=top+'px';
   });
   ov.addEventListener('pointerleave', ()=>{ cl.setAttribute('visibility','hidden'); tip.style.display='none'; });
 }
 
 function stackedBarH(host, rows, opt={}){
-  // rows: [{name, parts:[{k,v,color}]}]
+  // rows: [{name, parts:[{id,v}]}] — colour/label from SERIES; legend = stacking order
+  rows = rows.map(r=>({name:r.name, parts:r.parts.map(p=>{
+    const d=SERIES[p.id]||{c:'--muted'};
+    return Object.assign({}, p, {color:cssVar(d.c), k:t(d.l||('leg_'+p.id))});
+  })}));
+  if(rows.length) fillLegend(host, rows[0].parts.map(p=>({name:p.k,color:p.color})), {bar:true});
   const W=host.clientWidth||640;
   const rowH=26, m={l: opt.leftPad||248,r:86,t:8,b:8};
   const H=m.t+m.b+rows.length*rowH;
@@ -288,11 +351,15 @@ function rangeAfter(isoFrom){
 
 /* ---------- renderers ---------- */
 function renderKpis(){
+  const root=$('#overview-ticker'); if(!root) return;
   const k=DATA.kpis, unit=state.unit;
   const inv=DATA.inventories;
   const gcf=k.comex_gold_fut_usd, sif=k.comex_silver_fut_usd;
-  const el=$('#kpis'); if(!el) return;
-  const items=[
+  const yoy=k.cpi_yoy;
+  const cpiIdx = DATA.drivers.cpi && DATA.drivers.cpi.length ? fmtN(DATA.drivers.cpi[DATA.drivers.cpi.length-1][1],3) : '—';
+  const lb=inv.lbma.latest, sh=inv.shfe.latest, cg=inv.comex_gold.latest, cs=inv.comex_silver.latest;
+
+  const prices=[
     {k:t('kpi_lbma_pm'), v:fmtUSD(k.lbma_gold_pm_usd?.value,2), s:t('kpi_lbma_pm_s',{date:fmtD(k.lbma_gold_pm_usd?.date)})},
     {k:t('kpi_lbma_am'), v:fmtUSD(k.lbma_gold_am_usd?.value,2), s:t('kpi_lbma_am_s',{date:fmtD(k.lbma_gold_am_usd?.date)})},
     {k:t('kpi_gcf'), v:fmtUSD(gcf?.value,1), s:t('kpi_gcf_s',{name:gcf?.info?.shortName||'Futures', when:gcf?.info?.regularMarketTimeHkt||fmtD(gcf?.date)})},
@@ -300,10 +367,6 @@ function renderKpis(){
     {k:t('kpi_ratio'), v:fmtN(k.au_ag_ratio_comex?.value,1), s:t('kpi_ratio_s',{date:fmtD(k.au_ag_ratio_comex?.as_of)})},
     {k:t('kpi_sge'), v:k.sge_gold_pm_cny_per_g? fmtN(k.sge_gold_pm_cny_per_g.value,2)+' CNY/g' : '—', s:t('kpi_sge_s',{date:fmtD(k.sge_gold_pm_cny_per_g?.date), usd:fmtUSD(k.sge_gold_pm_usd_per_toz?.value,2)})},
   ];
-  el.innerHTML=items.map(i=>`<div class="kpi"><div class="k">${i.k}</div><div class="v">${i.v}</div><div class="s">${i.s}</div></div>`).join('');
-
-  const snap=$('#inv-kpis');
-  const lb=inv.lbma.latest, sh=inv.shfe.latest, cg=inv.comex_gold.latest, cs=inv.comex_silver.latest;
   const snaps=[
     {k:t('kpi_lbma_au'), v:fmtQty(lb?.gold_toz, unit), s:t('kpi_lbma_au_s',{date:inv.lbma.as_of})},
     {k:t('kpi_lbma_ag'), v:fmtQty(lb?.silver_toz, unit), s:t('kpi_lbma_ag_s',{date:inv.lbma.as_of})},
@@ -312,12 +375,7 @@ function renderKpis(){
     {k:t('kpi_shfe_au'), v:fmtQty(sh?.gold_kg, unit, {from:'kg'}), s:t('kpi_shfe_au_s',{date:fmtD(inv.shfe.as_of)})},
     {k:t('kpi_shfe_ag'), v:fmtQty(sh?.silver_kg, unit, {from:'kg'}), s:t('kpi_shfe_ag_s',{date:fmtD(inv.shfe.as_of)})},
   ];
-  snap.innerHTML=snaps.map(i=>`<div class="kpi"><div class="k">${i.k}</div><div class="v">${i.v}</div><div class="s">${i.s}</div></div>`).join('');
-
-  const macro=$('#macro-kpis');
-  const yoy=k.cpi_yoy;
-  const cpiIdx = DATA.drivers.cpi && DATA.drivers.cpi.length ? fmtN(DATA.drivers.cpi[DATA.drivers.cpi.length-1][1],3) : '—';
-  macro.innerHTML=[
+  const macros=[
     {k:t('kpi_effr'), v:fmtN(k.effr?.value,2)+'%', s:t('kpi_effr_s',{date:fmtD(k.effr?.date)})},
     {k:t('kpi_real'), v:fmtN(k.real_10y?.value,2)+'%', s:t('kpi_real_s',{date:fmtD(k.real_10y?.date)})},
     {k:t('kpi_nom'), v:fmtN(k.nom_10y?.value,2)+'%', s:t('kpi_nom_s',{date:fmtD(k.nom_10y?.date)})},
@@ -325,26 +383,78 @@ function renderKpis(){
     {k:t('kpi_wti'), v:fmtUSD(k.wti?.value,2)+'/bbl', s:t('kpi_wti_s',{date:fmtD(k.wti?.date)})},
     {k:t('kpi_dollar'), v:fmtN(k.broad_dollar?.value,2), s:t('kpi_dollar_s',{date:fmtD(k.broad_dollar?.date)})},
     {k:t('kpi_cpi'), v:fmtN(yoy?.value,2)+'%', s:t('kpi_cpi_s',{date:fmtD(yoy?.date), idx:cpiIdx})},
-  ].map(i=>`<div class="kpi"><div class="k">${i.k}</div><div class="v">${i.v}</div><div class="s">${i.s}</div></div>`).join('');
+  ];
+
+  const ls=k.lease_silver, lg=k.lease_gold;
+  if(ls||lg){
+    const f=v=>v==null?'—':leaseFmt(v);
+    if(ls) macros.push({k:t('kpi_lease_silver'), v:f(ls.value), s:t('kpi_lease_silver_s',{date:fmtD(ls.date), pair:leasePair(ls.pair)})});
+    if(lg) macros.push({k:t('kpi_lease_gold'), v:f(lg.value), s:t('kpi_lease_gold_s',{date:fmtD(lg.date), pair:leasePair(lg.pair)})});
+  }
+
+  function ticksHtml(items){
+    return items.map((i,idx)=> (idx?'<span class="tick-sep" aria-hidden="true"></span>':'') +
+      `<span class="tick"><span class="tick-k">${i.k}</span><span class="tick-v">${i.v}</span><span class="tick-s">${i.s}</span></span>`
+    ).join('');
+  }
+  function groupHtml(label, items){
+    return `<span class="tick-group"><span class="tick-g">${label}</span>${ticksHtml(items)}</span>`;
+  }
+  function seqHtml(groups){
+    return groups.map((g,i)=> (i?'<span class="tick-sep" aria-hidden="true"></span>':'') + groupHtml(g[0], g[1])).join('');
+  }
+  function rowHtml(groups, extraClass){
+    const seq=seqHtml(groups);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dup = reduce ? '' : `<div class="ticker-seq" aria-hidden="true">${seq}</div>`;
+    return `<div class="ticker-viewport ${extraClass||''}"><div class="ticker-track"><div class="ticker-seq">${seq}</div>${dup}</div></div>`;
+  }
+
+  const allGroups=[[t('ticker_g_prices'),prices],[t('ticker_g_inv'),snaps],[t('ticker_g_macro'),macros]];
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.toggle('ticker-static', !!reduce);
+  root.setAttribute('aria-label', t('ticker_aria'));
+  root.innerHTML =
+    rowHtml(allGroups, 'ticker-desktop') +
+    rowHtml([[t('ticker_g_prices'),prices]], 'ticker-mobile') +
+    rowHtml([[t('ticker_g_inv'),snaps],[t('ticker_g_macro'),macros]], 'ticker-mobile');
+
+  // Constant scroll speed (~70px/s) based on one sequence width
+  requestAnimationFrame(()=>{
+    root.querySelectorAll('.ticker-viewport').forEach(vp=>{
+      const seq=vp.querySelector('.ticker-seq');
+      const track=vp.querySelector('.ticker-track');
+      if(!seq||!track) return;
+      const w=seq.offsetWidth || 800;
+      const dur=Math.max(24, w/70);
+      track.style.setProperty('--ticker-dur', dur.toFixed(1)+'s');
+    });
+  });
 }
 
-function t0FromChip(host){
-  const pressed=$('[data-range][aria-pressed="true"]', host.closest('section')||document);
+
+function chipWindow(host){
+  const pressed=$('[data-range][aria-pressed="true"]', (host && host.closest ? host.closest('section') : null) || document);
   const key=pressed?pressed.dataset.range:'3y';
-  if(key==='all') return null;
-  const anchor = DATA.meta.anchor_date || (DATA.prices && DATA.prices.gcf && DATA.prices.gcf.length ? DATA.prices.gcf[DATA.prices.gcf.length-1][0] : '2026-11-24');
-  const t1 = Date.parse(anchor+'T00:00:00Z');
+  if(key==='all') return {};
   const day = 86400000;
   const spans = {
     '1w': 7*day,
     '1m': 30*day,
     '6m': 182*day,
-    '1y': 365.25*day,
-    '3y': 3*365.25*day,
-    '5y': 5*365.25*day,
-    '10y': 10*365.25*day
+    '1y': 365*day,
+    '3y': 3*365*day,
+    '5y': 5*365*day,
+    '10y': 10*365*day
   };
-  return t1 - (spans[key] || 3*365.25*day);
+  return {span: spans[key] || 3*365*day};
+}
+function t0FromChip(host){
+  // retained for any leftover callers; prefer chipWindow().span
+  const w=chipWindow(host);
+  if(w.span==null) return null;
+  const anchor = DATA.meta.anchor_date || (DATA.prices && DATA.prices.gcf && DATA.prices.gcf.length ? DATA.prices.gcf[DATA.prices.gcf.length-1][0] : '2026-11-24');
+  return Date.parse(anchor+'T00:00:00Z') - w.span;
 }
 
 function bindRanges(section, redraw){
@@ -358,6 +468,7 @@ function bindRanges(section, redraw){
 
 function renderInventoryCharts(){
   const unit=state.unit;
+  const win=chipWindow($('#inventories'));
   const fmt=v=>fmtQty(v, unit, {from:'toz'}).replace(/ t$| kg$| oz$| Moz$| koz$/,'');
   // Actually axis should show unit-aware numbers without repeating Moz logic inconsistently.
   const fmtAxis=v=>{
@@ -377,33 +488,33 @@ function renderInventoryCharts(){
   // LBMA
   const lbma=DATA.inventories.lbma.series;
   lineChart($('#ch-lbma'), [
-    {name:t('y_gold'), color:cssVar('--gold'), data:lbma.map(r=>[r[0], fromToz(r[1], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
-    {name:t('y_silver'), color:cssVar('--silver'), data:lbma.map(r=>[r[0], fromToz(r[2], unit)]), axis:'R', fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
-  ], {fmtL:fmtAxis, fmtR:fmtAxis, yLabelL:t('y_gold'), yLabelR:t('y_silver'), t0: rangeAfter('2016-07-01')});
+    {id:'gold_l', data:lbma.map(r=>[r[0], fromToz(r[1], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {id:'silver_r', data:lbma.map(r=>[r[0], fromToz(r[2], unit)]), axis:'R', fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+  ], {fmtL:fmtAxis, fmtR:fmtAxis, yLabelL:t('y_gold'), yLabelR:t('y_silver'), ...win});
 
   // SHFE
   const sh=DATA.inventories.shfe.series;
   lineChart($('#ch-shfe'), [
-    {name:t('leg_shfe_au'), color:cssVar('--gold'), data:sh.map(r=>[r[0], fromKg(r[1], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
-    {name:t('leg_shfe_ag'), color:cssVar('--silver'), data:sh.map(r=>[r[0], fromKg(r[2], unit)]), axis:'R', fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
-  ], {fmtL:fmtAxis, fmtR:fmtAxis, yLabelL:t('y_gold'), yLabelR:t('y_silver')});
+    {id:'shfe_au', data:sh.map(r=>[r[0], fromKg(r[1], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {id:'shfe_ag', data:sh.map(r=>[r[0], fromKg(r[2], unit)]), axis:'R', fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+  ], {fmtL:fmtAxis, fmtR:fmtAxis, yLabelL:t('y_gold'), yLabelR:t('y_silver'), ...win});
 
   // COMEX gold stacked-ish lines
   const cg=DATA.inventories.comex_gold.series;
   lineChart($('#ch-comex-au'), [
-    {name:t('leg_registered'), color:cssVar('--comex'), data:cg.map(r=>[r[0], fromToz(r[2], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
-    {name:t('leg_eligible'), color:cssVar('--gold'), data:cg.map(r=>[r[0], fromToz(r[4], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
-    {name:t('leg_pledged'), color:cssVar('--silver'), data:cg.map(r=>[r[0], fromToz(r[3], unit)]), dashed:true, fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
-    {name:t('leg_combined'), color:cssVar('--ink'), data:cg.map(r=>[r[0], fromToz(r[5], unit)]), width:1.5, dashed:true, fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
-  ], {fmtL:fmtAxis, yLabelL:unitLabel(unit), zeroMax:true});
+    {id:'registered', data:cg.map(r=>[r[0], fromToz(r[2], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {id:'eligible', data:cg.map(r=>[r[0], fromToz(r[4], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {id:'pledged', data:cg.map(r=>[r[0], fromToz(r[3], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+    {id:'combined', data:cg.map(r=>[r[0], fromToz(r[5], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+  ], {fmtL:fmtAxis, yLabelL:unitLabel(unit), zeroMax:true, ...win});
 
   const cs=DATA.inventories.comex_silver.series;
   if(cs.length){
     lineChart($('#ch-comex-ag'), [
-      {name:t('leg_registered'), color:cssVar('--comex'), data:cs.map(r=>[r[0], fromToz(r[2], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
-      {name:t('leg_eligible'), color:cssVar('--silver'), data:cs.map(r=>[r[0], fromToz(r[4], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
-      {name:t('leg_combined'), color:cssVar('--ink'), data:cs.map(r=>[r[0], fromToz(r[5], unit)]), width:1.5, dashed:true, fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
-    ], {fmtL:fmtAxis, yLabelL:unitLabel(unit), zeroMax:true});
+      {id:'registered', data:cs.map(r=>[r[0], fromToz(r[2], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+      {id:'eligible', data:cs.map(r=>[r[0], fromToz(r[4], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)},
+      {id:'combined', data:cs.map(r=>[r[0], fromToz(r[5], unit)]), fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
+    ], {fmtL:fmtAxis, yLabelL:unitLabel(unit), zeroMax:true, ...win});
   } else {
     $('#ch-comex-ag').innerHTML='<p class="note">No archived COMEX silver stock files were retrieved.</p>';
   }
@@ -427,9 +538,9 @@ function renderInventoryCharts(){
   const auDep=DATA.inventories.comex_gold.latest?.depositories||[];
   stackedBarH($('#ch-dep-au'), auDep
     .map(d=>({name:shortDep(d.name), parts:[
-      {k:t('leg_registered'), v:fromToz(d.registered||0, unit), color:cssVar('--comex')},
-      {k:t('leg_pledged'), v:fromToz(d.pledged||0, unit), color:cssVar('--gold-2')},
-      {k:t('leg_eligible'), v:fromToz(d.eligible||0, unit), color:cssVar('--silver-2')}
+      {id:'registered', v:fromToz(d.registered||0, unit)},
+      {id:'pledged', v:fromToz(d.pledged||0, unit)},
+      {id:'eligible', v:fromToz(d.eligible||0, unit)}
     ]}))
     .sort((a,b)=> (b.parts.reduce((s,p)=>s+p.v,0))-(a.parts.reduce((s,p)=>s+p.v,0))),
     {fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
@@ -437,8 +548,8 @@ function renderInventoryCharts(){
   const agDep=(DATA.inventories.comex_silver.latest?.depositories||[]).filter(d=>(d.total||0)>0);
   stackedBarH($('#ch-dep-ag'), agDep
     .map(d=>({name:shortDep(d.name), parts:[
-      {k:t('leg_registered'), v:fromToz(d.registered||0, unit), color:cssVar('--comex')},
-      {k:t('leg_eligible'), v:fromToz(d.eligible||0, unit), color:cssVar('--silver-2')}
+      {id:'registered', v:fromToz(d.registered||0, unit)},
+      {id:'eligible', v:fromToz(d.eligible||0, unit)}
     ]}))
     .sort((a,b)=> (b.parts.reduce((s,p)=>s+p.v,0))-(a.parts.reduce((s,p)=>s+p.v,0))),
     {fmt:v=>fmtAxis(v)+' '+unitLabel(unit)}
@@ -448,7 +559,7 @@ function renderInventoryCharts(){
   const wh=DATA.inventories.shfe.warehouses||[];
   stackedBarH($('#ch-shfe-wh'), wh.map(w=>({
     name:w.name,
-    parts:[{k:'On warrant', v:fromKg(w.this_kg, unit), color:cssVar('--shfe')}]
+    parts:[{id:'onwarrant', v:fromKg(w.this_kg, unit)}]
   })), {fmt:v=>fmtAxis(v)+' '+unitLabel(unit)});
 
   // venue comparison table
@@ -471,35 +582,34 @@ function renderInventoryCharts(){
 
 function renderFutures(){
   const sec=$('#futures');
-  const t0=t0FromChip(sec);
+  const win=chipWindow(sec);
   const gcf=DATA.prices.gcf; // [d, close, vol]
   const sif=DATA.prices.sif;
   lineChart($('#ch-vol-au'), [
-    {name:t('fut_h_vol_au'), color:cssVar('--comex'), data:gcf.map(r=>[r[0], r[2]]).filter(p=>p[1]>0), fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
-  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), t0, zeroMax:true});
+    {id:'vol_au', data:gcf.map(r=>[r[0], r[2]]).filter(p=>p[1]>0), fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
+  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), ...win, zeroMax:true});
   lineChart($('#ch-vol-ag'), [
-    {name:t('fut_h_vol_ag'), color:cssVar('--silver'), data:sif.map(r=>[r[0], r[2]]).filter(p=>p[1]>0), fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
-  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), t0, zeroMax:true});
+    {id:'vol_ag', data:sif.map(r=>[r[0], r[2]]).filter(p=>p[1]>0), fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
+  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), ...win, zeroMax:true});
   lineChart($('#ch-oi'), [
-    {name:t('leg_oi_au'), color:cssVar('--gold'), data:DATA.futures.oi_gold, fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})},
-    {name:t('leg_oi_ag'), color:cssVar('--silver'), data:DATA.futures.oi_silver, axis:'R', fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
-  ], {fmtL:v=>fmtN(v,0), fmtR:v=>fmtN(v,0), yLabelL:t('y_oi_au'), yLabelR:t('y_oi_ag'), t0, zeroMax:true});
+    {id:'oi_au', data:DATA.futures.oi_gold, fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})},
+    {id:'oi_ag', data:DATA.futures.oi_silver, axis:'R', fmt:v=>t('fmt_contracts',{n:fmtN(v,0)})}
+  ], {fmtL:v=>fmtN(v,0), fmtR:v=>fmtN(v,0), yLabelL:t('y_oi_au'), yLabelR:t('y_oi_ag'), ...win, zeroMax:true});
 
   const cl=DATA.futures.lbma_clearing; // month, g moz, g val, g tr, s moz, s val, s tr
   lineChart($('#ch-clearing'), [
-    {name:t('leg_clear_au'), color:cssVar('--gold'), data:cl.map(r=>[r[0], r[1]]), fmt:v=>t('fmt_moz',{n:fmtN(v,1)})},
-    {name:t('leg_clear_ag'), color:cssVar('--silver'), data:cl.map(r=>[r[0], r[4]]), axis:'R', fmt:v=>t('fmt_moz',{n:fmtN(v,1)})}
-  ], {fmtL:v=>fmtN(v,1), fmtR:v=>fmtN(v,0), yLabelL:t('y_moz_au'), yLabelR:t('y_moz_ag'), t0: t0||rangeAfter('2016-01-01'), zeroMax:true});
+    {id:'clear_au', data:cl.map(r=>[r[0], r[1]]), fmt:v=>t('fmt_moz',{n:fmtN(v,1)})},
+    {id:'clear_ag', data:cl.map(r=>[r[0], r[4]]), axis:'R', fmt:v=>t('fmt_moz',{n:fmtN(v,1)})}
+  ], {fmtL:v=>fmtN(v,1), fmtR:v=>fmtN(v,0), yLabelL:t('y_moz_au'), yLabelR:t('y_moz_ag'), ...win, t0: win.span==null ? rangeAfter('2016-01-01') : undefined, zeroMax:true});
 }
 
 function renderPrices(){
-  const sec=$('#prices-sec') || $('#overview');
-  const t0=t0FromChip($('#ch-prices').closest('section'));
+  const win=chipWindow($('#ch-prices').closest('section'));
   lineChart($('#ch-prices'), [
-    {name:t('leg_lbma_pm'), color:cssVar('--gold'), data:DATA.prices.lbma_pm, fmt:v=>fmtUSD(v,2)},
-    {name:t('leg_gcf'), color:cssVar('--comex'), data:DATA.prices.gcf.map(r=>[r[0], r[1]]), dashed:true, fmt:v=>fmtUSD(v,1)},
-    {name:t('leg_sif80'), color:cssVar('--silver'), data:DATA.prices.sif.map(r=>[r[0], r[1]*80]), axis:'R', fmt:v=>fmtUSD(v/80,2)}
-  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtUSD(v/80,1), yLabelL:t('y_usd_oz'), yLabelR:t('y_metals'), t0});
+    {id:'lbma_pm', data:DATA.prices.lbma_pm, fmt:v=>fmtUSD(v,2)},
+    {id:'gcf', data:DATA.prices.gcf.map(r=>[r[0], r[1]]), fmt:v=>fmtUSD(v,1)},
+    {id:'sif80', data:DATA.prices.sif.map(r=>[r[0], r[1]*80]), axis:'R', fmt:v=>fmtUSD(v/80,2)}
+  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtUSD(v/80,1), yLabelL:t('y_usd_oz'), yLabelR:t('y_metals'), ...win});
   // SGE vs LBMA in USD
   // convert SGE CNY/g to USD/oz with daily CNY
   const cny=new Map(DATA.drivers.cny);
@@ -518,9 +628,9 @@ function renderPrices(){
     return [d, fx? v*U.grams_per_toz/fx : null];
   }).filter(p=>p[1]!=null);
   lineChart($('#ch-sge'), [
-    {name:t('leg_lbma_pm'), color:cssVar('--gold'), data:DATA.prices.lbma_pm, fmt:v=>fmtUSD(v,2)},
-    {name:t('leg_sge'), color:cssVar('--sge-au'), data:sgeUsd, dashed:true, fmt:v=>fmtUSD(v,2)}
-  ], {fmtL:v=>fmtUSD(v,0), yLabelL:t('y_usd_oz'), t0: t0||rangeAfter('2023-11-01')});
+    {id:'lbma_pm', data:DATA.prices.lbma_pm, fmt:v=>fmtUSD(v,2)},
+    {id:'sge', data:sgeUsd, fmt:v=>fmtUSD(v,2)}
+  ], {fmtL:v=>fmtUSD(v,0), yLabelL:t('y_usd_oz'), ...win, t0: win.span==null ? rangeAfter('2023-11-01') : undefined});
 
   // ratio
   const gmap=new Map(DATA.prices.gcf.map(r=>[r[0], r[1]]));
@@ -528,26 +638,26 @@ function renderPrices(){
     const g=gmap.get(d); return [d, g&&v? g/v : null];
   }).filter(p=>p[1]);
   lineChart($('#ch-ratio'), [
-    {name:t('leg_ratio_comex'), color:cssVar('--gold'), data:ratio, fmt:v=>fmtN(v,1)},
-    {name:t('leg_ratio_clear'), color:cssVar('--lbma'), data:DATA.prices.clearing_implied.map(r=>[r[0], r[3]]), fmt:v=>fmtN(v,1), dashed:true}
-  ], {fmtL:v=>fmtN(v,1), yLabelL:t('g_ratio_t'), t0});
+    {id:'ratio_comex', data:ratio, fmt:v=>fmtN(v,1)},
+    {id:'ratio_clear', data:DATA.prices.clearing_implied.map(r=>[r[0], r[3]]), fmt:v=>fmtN(v,1), dashed:true}
+  ], {fmtL:v=>fmtN(v,1), yLabelL:t('g_ratio_t'), ...win});
 }
 
 function renderPositioning(){
   const metal=$('#pos-metal [aria-pressed="true"]')?.dataset.metal || 'gold';
   const pts=DATA.positioning[metal];
-  const t0=t0FromChip($('#positioning'));
+  const win=chipWindow($('#positioning'));
   const col=metal==='gold'?cssVar('--gold'):cssVar('--silver');
   lineChart($('#ch-cot-net'), [
-    {name:t('leg_mm_net'), color:cssVar('--comex'), data:pts.map(p=>[p.date, p.managed_money_net]), fmt:v=>fmtN(v,0)},
-    {name:t('leg_prod_net'), color:cssVar('--shfe'), data:pts.map(p=>[p.date, p.producer_net]), fmt:v=>fmtN(v,0)},
-    {name:t('leg_swap_net'), color:cssVar('--lbma'), data:pts.map(p=>[p.date, p.swap_net]), dashed:true, fmt:v=>fmtN(v,0)}
-  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), t0});
+    {id:'mm_net', data:pts.map(p=>[p.date, p.managed_money_net]), fmt:v=>fmtN(v,0)},
+    {id:'prod_net', data:pts.map(p=>[p.date, p.producer_net]), fmt:v=>fmtN(v,0)},
+    {id:'swap_net', data:pts.map(p=>[p.date, p.swap_net]), fmt:v=>fmtN(v,0)}
+  ], {fmtL:v=>fmtN(v,0), yLabelL:t('y_contracts'), ...win});
   lineChart($('#ch-cot-mm'), [
-    {name:t('leg_mm_long'), color:cssVar('--up'), data:pts.map(p=>[p.date, p.managed_money_long]), fmt:v=>fmtN(v,0)},
-    {name:t('leg_mm_short'), color:cssVar('--down'), data:pts.map(p=>[p.date, p.managed_money_short]), fmt:v=>fmtN(v,0)},
-    {name:t('leg_oi_r'), color:cssVar('--muted'), data:pts.map(p=>[p.date, p.open_interest]), axis:'R', dashed:true, fmt:v=>fmtN(v,0)}
-  ], {fmtL:v=>fmtN(v,0), fmtR:v=>fmtN(v,0), yLabelL:t('y_contracts'), yLabelR:t('g_oi_t'), t0, zeroMax:true});
+    {id:'mm_long', data:pts.map(p=>[p.date, p.managed_money_long]), fmt:v=>fmtN(v,0)},
+    {id:'mm_short', data:pts.map(p=>[p.date, p.managed_money_short]), fmt:v=>fmtN(v,0)},
+    {id:'oi_r', data:pts.map(p=>[p.date, p.open_interest]), axis:'R', fmt:v=>fmtN(v,0)}
+  ], {fmtL:v=>fmtN(v,0), fmtR:v=>fmtN(v,0), yLabelL:t('y_contracts'), yLabelR:t('g_oi_t'), ...win, zeroMax:true});
   const last=pts[pts.length-1];
   $('#cot-latest').innerHTML = last ? t('cot_latest', {
     metal: t(metal==='gold'?'metal_word_gold':'metal_word_silver'),
@@ -563,33 +673,54 @@ function renderPositioning(){
 }
 
 function renderDrivers(){
-  const t0=t0FromChip($('#drivers'));
+  const win=chipWindow($('#drivers'));
   // gold daily: prefer LBMA PM where available, else GC=F
   const gcf=DATA.prices.gcf.map(r=>[r[0], r[1]]);
   const pm=DATA.prices.lbma_pm;
   lineChart($('#ch-drv-real'), [
-    {name:t('leg_gcf'), color:cssVar('--gold'), data:gcf, fmt:v=>fmtUSD(v,1)},
-    {name:t('leg_lbma_pm'), color:cssVar('--gold-2'), data:pm, dashed:true, fmt:v=>fmtUSD(v,2)},
-    {name:t('leg_real'), color:cssVar('--shfe'), data:DATA.drivers.dfii10, axis:'R', fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
-  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtN(v,2)+'%', yLabelL:t('y_usd_oz'), yLabelR:t('y_pct'), t0});
+    {id:'gcf', data:gcf, fmt:v=>fmtUSD(v,1)},
+    {id:'lbma_pm', data:pm, fmt:v=>fmtUSD(v,2)},
+    {id:'real', data:DATA.drivers.dfii10, axis:'R', fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
+  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtN(v,2)+'%', yLabelL:t('y_usd_oz'), yLabelR:t('y_pct'), ...win});
   lineChart($('#ch-drv-dollar'), [
-    {name:t('leg_gcf'), color:cssVar('--gold'), data:gcf, fmt:v=>fmtUSD(v,1)},
-    {name:t('leg_dollar'), color:cssVar('--comex'), data:DATA.drivers.dollar, axis:'R', fmt:v=>fmtN(v,2)}
-  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtN(v,1), yLabelL:t('y_usd_oz'), yLabelR:t('y_idx'), t0});
+    {id:'gcf', data:gcf, fmt:v=>fmtUSD(v,1)},
+    {id:'dollar', data:DATA.drivers.dollar, axis:'R', fmt:v=>fmtN(v,2)}
+  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtN(v,1), yLabelL:t('y_usd_oz'), yLabelR:t('y_idx'), ...win});
   lineChart($('#ch-drv-rates'), [
-    {name:t('leg_effr'), color:cssVar('--comex'), data:DATA.drivers.effr, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
-    {name:t('leg_dgs10'), color:cssVar('--shfe'), data:DATA.drivers.dgs10, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
-    {name:t('leg_be'), color:cssVar('--sge'), data:DATA.drivers.breakeven10, dashed:true, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
-  ], {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_pct'), t0});
+    {id:'effr', data:DATA.drivers.effr, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
+    {id:'dgs10', data:DATA.drivers.dgs10, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
+    {id:'be', data:DATA.drivers.breakeven10, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
+  ], {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_pct'), ...win});
   lineChart($('#ch-drv-oil'), [
-    {name:t('leg_gcf'), color:cssVar('--gold'), data:gcf, fmt:v=>fmtUSD(v,1)},
-    {name:t('leg_sif80'), color:cssVar('--silver'), data:DATA.prices.sif.map(r=>[r[0], r[1]*80]), fmt:v=>fmtUSD(v/80,2)},
-    {name:t('leg_wti'), color:cssVar('--shfe'), data:DATA.drivers.wti, axis:'R', fmt:v=>fmtUSD(v,2)}
-  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtUSD(v,0), yLabelL:t('y_metals'), yLabelR:t('y_wti'), t0});
+    {id:'gcf', data:gcf, fmt:v=>fmtUSD(v,1)},
+    {id:'sif80', data:DATA.prices.sif.map(r=>[r[0], r[1]*80]), fmt:v=>fmtUSD(v/80,2)},
+    {id:'wti', data:DATA.drivers.wti, axis:'R', fmt:v=>fmtUSD(v,2)}
+  ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtUSD(v,0), yLabelL:t('y_metals'), yLabelR:t('y_wti'), ...win});
+  renderLease(win);
   lineChart($('#ch-drv-cpi'), [
-    {name:t('leg_cpi'), color:cssVar('--sge'), data:DATA.drivers.cpi_yoy, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
-    {name:t('leg_be'), color:cssVar('--comex'), data:DATA.drivers.breakeven10, dashed:true, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
-  ], {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_pct'), t0: t0||rangeAfter('2018-01-01')});
+    {id:'cpi', data:DATA.drivers.cpi_yoy, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
+    {id:'be', data:DATA.drivers.breakeven10, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
+  ], {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_pct'), ...win, t0: win.span==null ? rangeAfter('2018-01-01') : undefined});
+}
+
+function leaseFmt(v){ return (v>0?'+':'')+fmtN(v,2)+'%'; }
+function leasePair(p){
+  const m=/^(SI|GC)([A-Z]\d\d)\/(?:SI|GC)([A-Z]\d\d)$/.exec(p||'');
+  return m ? `${m[1]} ${m[2]}→${m[3]}` : (p||'');
+}
+function renderLease(win){
+  const host=$('#ch-drv-lease'); if(!host) return;
+  const L=DATA.lease&&DATA.lease.series;
+  if(!L||!L.silver||!L.silver.length){ host.innerHTML='<p class="note">'+t('no_data')+'</p>'; fillLegend(host,[]); return; }
+  const all=[].concat(L.silver,L.gold||[]).map(p=>parseD(p[0])).filter(Number.isFinite);
+  const dataMin=Math.min(...all), dataMax=Math.max(...all);
+  // the series is short (history starts mid-2026): never pad the axis back to 3y/5y/10y
+  const t0 = win.span!=null ? Math.max(dataMin, dataMax-win.span) : dataMin;
+  const lines=[
+    {id:'lease_silver', data:L.silver, fmt:leaseFmt},
+    {id:'lease_gold', data:L.gold||[], fmt:leaseFmt}
+  ];
+  lineChart(host, lines, {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_lease'), includeZero:true, t0, t1:dataMax});
 }
 
 function renderSources(){
@@ -636,6 +767,7 @@ function init(){
     const id=b.dataset.go;
     document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
   }));
+  bindRanges($('#inventories'), renderInventoryCharts);
   bindRanges($('#futures'), renderFutures);
   bindRanges($('#prices-block'), renderPrices);
   bindRanges($('#positioning'), renderPositioning);
@@ -646,6 +778,7 @@ function init(){
   }));
   renderSources();
   applyUnit();
+  if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(state.theme==='auto') renderAll(); });
   window.addEventListener('resize', ()=>{ clearTimeout(window.__r); window.__r=setTimeout(renderAll, 120); });
 }
 // init is started by the boot loader in index.html

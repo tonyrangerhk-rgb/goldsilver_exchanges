@@ -25,12 +25,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dataset_lib as lib  # noqa: E402
+import lease as lease_mod  # noqa: E402
 
 HKT = timezone(timedelta(hours=8))
 CACHE = ROOT / "data" / "cache"
 RAW = ROOT / "data" / "raw"
 HIST_COMEX = ROOT / "data" / "history" / "comex"
 HIST_SHFE = ROOT / "data" / "history" / "shfe"
+HIST_LEASE = ROOT / "data" / "history" / "lease" / "lease_points.json"
 DATA_PATH = ROOT / "data.json"
 UA = (
     "Mozilla/5.0 (compatible; GSX-Dashboard/1.0; +https://github.com/) "
@@ -154,6 +156,23 @@ def fetch_yahoo(symbol: str, dest_name: str):
         record(name, "fail", note=str(e), url=url)
         log(f"  Yahoo {symbol} failed: {e}")
         return None
+
+
+def fetch_lease():
+    """Download COMEX gold/silver contract-month closes (Yahoo) for the implied lease rate."""
+    name = "yahoo_lease_contracts"
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/SIZ26.CMX (and other listed gold/silver contract months)"
+    try:
+        ok, errors = lease_mod.fetch_all(SESSION, CACHE / "lease", today_hkt(), log=log)
+        if not ok["silver"] or not ok["gold"]:
+            raise ValueError(f"no contract data (silver {len(ok['silver'])}, gold {len(ok['gold'])})")
+        note = f"{len(ok['silver'])} silver + {len(ok['gold'])} gold contract months"
+        if errors:
+            note += f"; {len(errors)} errors, e.g. {errors[0]}"
+        record(name, "ok", note=note, url=url)
+    except Exception as e:
+        record(name, "fail", note=str(e), url=url)
+        log(f"  lease contracts failed: {e}")
 
 
 def treasury_url(kind: str, year: int) -> str:
@@ -574,6 +593,7 @@ def pack_slim(prev: dict) -> dict:
         "futures": deepcopy(prev.get("futures") or {}),
         "positioning": deepcopy(prev.get("positioning") or {}),
         "drivers": deepcopy(prev.get("drivers") or {}),
+        "lease": deepcopy(prev.get("lease") or {}),
     }
 
     # ---- prices / WGC ----
@@ -722,6 +742,49 @@ def pack_slim(prev: dict) -> dict:
                 }
     except Exception as e:
         log(f"  SGE conversion skipped: {e}")
+
+    # ---- implied lease rate (calculated from COMEX calendar spreads; not an official index) ----
+    try:
+        fresh = lease_mod.compute(CACHE / "lease", data["drivers"].get("effr") or [], today_hkt())
+        hist = lease_mod.merge_history(HIST_LEASE, fresh)
+        lease_mod.save_history(HIST_LEASE, hist)
+        payload = lease_mod.to_payload(hist)
+        if not payload["series"]["silver"] or not payload["series"]["gold"]:
+            raise ValueError("empty lease series")
+        payload["effr_note"] = "NY Fed EFFR on or before each date"
+        data["lease"] = payload
+        for metal, key in (("silver", "lease_silver"), ("gold", "lease_gold")):
+            d, v = payload["series"][metal][-1]
+            data["kpis"][key] = {"date": d, "value": v, "pair": payload["pairs"][metal]}
+        if STATUS.get("yahoo_lease_contracts"):
+            STATUS["yahoo_lease_contracts"]["as_of"] = payload["series"]["silver"][-1][0]
+    except Exception as e:
+        log(f"  lease calc failed, keeping previous: {e}")
+        if STATUS.get("yahoo_lease_contracts", {}).get("status") == "ok":
+            STATUS["yahoo_lease_contracts"]["status"] = "kept"
+            STATUS["yahoo_lease_contracts"]["note"] = str(e)
+        elif "yahoo_lease_contracts" not in STATUS:
+            record("yahoo_lease_contracts", "kept", note=str(e))
+
+    # static, honest labels for this series (added once)
+    if not any(g.get("topic") == "Official lease-rate index" for g in data.get("gaps") or []):
+        data.setdefault("gaps", []).append({
+            "topic": "Official lease-rate index",
+            "detail": ("Bloomberg's .SILVER G / .GOLD G lease-rate indices, LBMA GOFO (discontinued 2015) and SIFO (2012) "
+                       "have no free, programmatically fetchable feed. The dashboard shows an implied lease rate calculated "
+                       "from COMEX calendar spreads minus EFFR instead. It is a proxy: its level and moves differ from the quoted index."),
+        })
+    if not any("lease" in (x.get("name") or "").lower() for x in data.get("sources") or []):
+        data.setdefault("sources", []).append({
+            "name": "Yahoo Finance chart API — COMEX contract months (implied lease rate, calculated)",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/SIZ26.CMX",
+            "page": None,
+            "accessed": today_hkt().isoformat(),
+            "series": "Daily closes of listed COMEX silver (SI H/K/N/U/Z) and gold (GC G/J/M/Q/V/Z) contract months",
+            "notes": ("Implied lease = EFFR - ((far/near)^(365/days) - 1) x 100, using the two nearest contract months "
+                      "before first notice. A calculated proxy, not Bloomberg .SILVER G and not an LBMA rate. "
+                      "Past days are archived in data/history/lease/lease_points.json and are not rewritten."),
+        })
 
     # ---- inventories ----
     try:
@@ -906,6 +969,8 @@ def setup_paths():
     RAW.mkdir(parents=True, exist_ok=True)
     HIST_COMEX.mkdir(parents=True, exist_ok=True)
     HIST_SHFE.mkdir(parents=True, exist_ok=True)
+    HIST_LEASE.parent.mkdir(parents=True, exist_ok=True)
+    (CACHE / "lease").mkdir(parents=True, exist_ok=True)
     (CACHE / "prices").mkdir(parents=True, exist_ok=True)
     (CACHE / "macro").mkdir(parents=True, exist_ok=True)
     (CACHE / "cftc").mkdir(parents=True, exist_ok=True)
@@ -970,6 +1035,7 @@ def main():
     fetch_treasury("nominal")
     fetch_treasury("real")
     fetch_effr()
+    fetch_lease()
     fetch_eia_wti()
     fetch_h10()
     fetch_cpi()

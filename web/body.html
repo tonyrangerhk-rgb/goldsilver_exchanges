@@ -58,17 +58,15 @@
       <div class="glossary-item"><dt data-i18n="g_oi_t"></dt><dd data-i18n="g_oi_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_reg_t"></dt><dd data-i18n="g_reg_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_real_t"></dt><dd data-i18n="g_real_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_lease_t"></dt><dd data-i18n="g_lease_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_ratio_t"></dt><dd data-i18n="g_ratio_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_oz_t"></dt><dd data-i18n="g_oz_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_mm_t"></dt><dd data-i18n="g_mm_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_clear_t"></dt><dd data-i18n="g_clear_d"></dd></div>
     </dl>
     </details>
-    <div id="kpis" class="kpis"></div>
-    <h3 class="panel" style="margin-top:18px" data-i18n="inv_snap_h">庫存速覽 — 唔好將呢啲數字加埋</h3>
-    <div id="inv-kpis" class="kpis"></div>
-    <h3 class="panel" style="margin-top:18px" data-i18n="macro_h">宏觀速覽</h3>
-    <div id="macro-kpis" class="kpis"></div>
+    <div class="ticker" id="overview-ticker" data-i18n-aria="ticker_aria" aria-label="市場數據走馬燈"></div>
+    <p class="note ticker-note" data-i18n="ticker_note">庫存數字來自唔同市場、定義唔同，唔好加埋當全球存貨。</p>
     <details class="explain"><summary data-i18n="exp_overview_kpis"></summary><div data-i18n-html="exp_overview_kpis_html"></div></details>
   </section>
 
@@ -89,21 +87,14 @@
     <div class="row two">
       <div class="panel">
         <h3 data-i18n="prices_h_main">黃金同白銀價格</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
-          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_gcf"></span></span>
-          <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_sif80"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-prices"></div>
         <div id="ch-prices" class="chart tall"></div>
         <p class="note" data-i18n="note_prices"></p>
         <details class="explain"><summary data-i18n="exp_prices_h"></summary><div data-i18n-html="exp_prices_html"></div></details>
       </div>
       <div class="panel">
         <h3 data-i18n="prices_h_sge">上海金 對 倫敦金</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
-          <span><i class="dot" style="background:var(--sge-au)"></i><span data-i18n="leg_sge"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-sge"></div>
         <div id="ch-sge" class="chart tall"></div>
         <p class="note" data-i18n="note_sge"></p>
         <details class="explain"><summary data-i18n="exp_sge_h"></summary><div data-i18n-html="exp_sge_html"></div></details>
@@ -111,10 +102,7 @@
     </div>
     <div class="panel">
       <h3 data-i18n="prices_h_ratio">金銀比</h3>
-      <div class="legend">
-        <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_ratio_comex"></span></span>
-        <span><i class="dot" style="background:var(--lbma)"></i><span data-i18n="leg_ratio_clear"></span></span>
-      </div>
+      <div class="legend" data-legend-for="ch-ratio"></div>
       <div id="ch-ratio" class="chart"></div>
       <p class="note" data-i18n="note_ratio"></p>
       <details class="explain"><summary data-i18n="exp_ratio_h"></summary><div data-i18n-html="exp_ratio_html"></div></details>
@@ -124,23 +112,26 @@
   <section class="card" id="inventories">
     <h2 data-i18n="inventories">庫存／存貨</h2>
     <p class="lead" data-i18n-html="inv_lead"></p>
+    <div class="chips">
+      <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="6m" data-i18n="range_6m">6個月</button>
+      <button class="pill" type="button" data-range="1y" data-i18n="range_1y">1年</button>
+      <button class="pill" type="button" data-range="3y" aria-pressed="true" data-i18n="range_3y">3年</button>
+      <button class="pill" type="button" data-range="5y" data-i18n="range_5y">5年</button>
+      <button class="pill" type="button" data-range="10y" data-i18n="range_10y">10年</button>
+      <button class="pill" type="button" data-range="all" data-i18n="range_all">全部</button>
+    </div>
     <div class="row two">
       <div class="panel">
         <h3 data-i18n="inv_h_lbma">LBMA 倫敦金庫存量</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_gold_l"></span></span>
-          <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_silver_r"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-lbma"></div>
         <div id="ch-lbma" class="chart"></div>
         <p class="note" data-i18n="note_lbma"></p>
         <details class="explain"><summary data-i18n="exp_lbma_h"></summary><div data-i18n-html="exp_lbma_html"></div></details>
       </div>
       <div class="panel">
         <h3 data-i18n="inv_h_shfe">上期所在庫倉單</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_shfe_au"></span></span>
-          <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_shfe_ag"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-shfe"></div>
         <div id="ch-shfe" class="chart"></div>
         <p class="note" data-i18n="note_shfe"></p>
         <details class="explain"><summary data-i18n="exp_shfe_h"></summary><div data-i18n-html="exp_shfe_html"></div></details>
@@ -149,23 +140,14 @@
     <div class="row two">
       <div class="panel">
         <h3 data-i18n="inv_h_comex_au">COMEX 黃金庫存（存檔快照）</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_registered"></span></span>
-          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_eligible"></span></span>
-          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_pledged"></span></span>
-          <span><i class="dot" style="background:var(--ink)"></i><span data-i18n="leg_combined"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-comex-au"></div>
         <div id="ch-comex-au" class="chart"></div>
         <p class="note" data-i18n="note_comex_au"></p>
         <details class="explain"><summary data-i18n="exp_comex_au_h"></summary><div data-i18n-html="exp_comex_au_html"></div></details>
       </div>
       <div class="panel">
         <h3 data-i18n="inv_h_comex_ag">COMEX 白銀庫存（存檔快照）</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_registered"></span></span>
-          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_eligible"></span></span>
-          <span><i class="dot" style="background:var(--ink)"></i><span data-i18n="leg_combined"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-comex-ag"></div>
         <div id="ch-comex-ag" class="chart"></div>
         <p class="note" data-i18n="note_comex_ag"></p>
         <details class="explain"><summary data-i18n="exp_comex_ag_h"></summary><div data-i18n-html="exp_comex_ag_html"></div></details>
@@ -180,21 +162,14 @@
     <div class="row two">
       <div class="panel">
         <h3 data-i18n="inv_h_dep_au">COMEX 黃金：按金庫拆分</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_registered"></span></span>
-          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_pledged"></span></span>
-          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_eligible"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-dep-au"></div>
         <div id="ch-dep-au" class="chart" style="height:auto;min-height:220px"></div>
         <p class="note" data-i18n="note_dep_au"></p>
         <details class="explain"><summary data-i18n="exp_dep_h"></summary><div data-i18n-html="exp_dep_html"></div></details>
       </div>
       <div class="panel">
         <h3 data-i18n="inv_h_dep_ag">COMEX 白銀：按金庫拆分</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_registered"></span></span>
-          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_eligible"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-dep-ag"></div>
         <div id="ch-dep-ag" class="chart" style="height:auto;min-height:220px"></div>
         <p class="note" data-i18n="note_dep_ag"></p>
         <details class="explain"><summary data-i18n="exp_dep_h"></summary><div data-i18n-html="exp_dep_html"></div></details>
@@ -213,6 +188,7 @@
     <p class="lead" data-i18n-html="fut_lead"></p>
     <div class="chips">
       <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="6m" data-i18n="range_6m">6個月</button>
       <button class="pill" type="button" data-range="1y" data-i18n="range_1y">1年</button>
       <button class="pill" type="button" data-range="3y" aria-pressed="true" data-i18n="range_3y">3年</button>
       <button class="pill" type="button" data-range="5y" data-i18n="range_5y">5年</button>
@@ -235,20 +211,14 @@
     </div>
     <div class="panel">
       <h3 data-i18n="fut_h_oi">COMEX 未平倉合約（CFTC，每週）</h3>
-      <div class="legend">
-        <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_oi_au"></span></span>
-        <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_oi_ag"></span></span>
-      </div>
+      <div class="legend" data-legend-for="ch-oi"></div>
       <div id="ch-oi" class="chart"></div>
       <p class="note" data-i18n="note_oi"></p>
       <details class="explain"><summary data-i18n="exp_oi_h"></summary><div data-i18n-html="exp_oi_html"></div></details>
     </div>
     <div class="panel">
       <h3 data-i18n="fut_h_clear">LBMA 清算 — 每日平均劃轉量</h3>
-      <div class="legend">
-        <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_clear_au"></span></span>
-        <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_clear_ag"></span></span>
-      </div>
+      <div class="legend" data-legend-for="ch-clearing"></div>
       <div id="ch-clearing" class="chart"></div>
       <p class="note" data-i18n="note_clear"></p>
       <details class="explain"><summary data-i18n="exp_clear_h"></summary><div data-i18n-html="exp_clear_html"></div></details>
@@ -278,6 +248,7 @@
     </div>
     <div class="chips">
       <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="6m" data-i18n="range_6m">6個月</button>
       <button class="pill" type="button" data-range="1y" data-i18n="range_1y">1年</button>
       <button class="pill" type="button" data-range="3y" aria-pressed="true" data-i18n="range_3y">3年</button>
       <button class="pill" type="button" data-range="5y" data-i18n="range_5y">5年</button>
@@ -287,21 +258,13 @@
     <div class="row two">
       <div class="panel">
         <h3 data-i18n="pos_h_net">淨持倉</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_mm_net"></span></span>
-          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_prod_net"></span></span>
-          <span><i class="dot" style="background:var(--up)"></i><span data-i18n="leg_swap_net"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-cot-net"></div>
         <div id="ch-cot-net" class="chart tall"></div>
         <details class="explain"><summary data-i18n="exp_cot_net_h"></summary><div data-i18n-html="exp_cot_net_html"></div></details>
       </div>
       <div class="panel">
         <h3 data-i18n="pos_h_mm">管理資金：好倉同淡倉</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--up)"></i><span data-i18n="leg_mm_long"></span></span>
-          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_mm_short"></span></span>
-          <span><i class="dot" style="background:var(--muted)"></i><span data-i18n="leg_oi_r"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-cot-mm"></div>
         <div id="ch-cot-mm" class="chart tall"></div>
         <details class="explain"><summary data-i18n="exp_cot_mm_h"></summary><div data-i18n-html="exp_cot_mm_html"></div></details>
       </div>
@@ -315,6 +278,7 @@
     <p class="lead" data-i18n-html="drv_lead"></p>
     <div class="chips">
       <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="6m" data-i18n="range_6m">6個月</button>
       <button class="pill" type="button" data-range="1y" data-i18n="range_1y">1年</button>
       <button class="pill" type="button" data-range="3y" aria-pressed="true" data-i18n="range_3y">3年</button>
       <button class="pill" type="button" data-range="5y" data-i18n="range_5y">5年</button>
@@ -324,20 +288,14 @@
     <div class="row two">
       <div class="panel">
         <h3 data-i18n="drv_h_real">金價 對 10 年期實質利率</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
-          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_real"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-drv-real"></div>
         <div id="ch-drv-real" class="chart tall"></div>
         <p class="note" data-i18n="note_real"></p>
         <details class="explain"><summary data-i18n="exp_real_h"></summary><div data-i18n-html="exp_real_html"></div></details>
       </div>
       <div class="panel">
         <h3 data-i18n="drv_h_dollar">金價 對 美元廣指數</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
-          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_dollar"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-drv-dollar"></div>
         <div id="ch-drv-dollar" class="chart tall"></div>
         <p class="note" data-i18n-html="note_dollar"></p>
         <details class="explain"><summary data-i18n="exp_dollar_h"></summary><div data-i18n-html="exp_dollar_html"></div></details>
@@ -345,11 +303,7 @@
     </div>
     <div class="panel">
       <h3 data-i18n="drv_h_rates">政策利率、10 年期債息同盈虧平衡通脹</h3>
-      <div class="legend">
-        <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_effr"></span></span>
-        <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_dgs10"></span></span>
-        <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_be"></span></span>
-      </div>
+      <div class="legend" data-legend-for="ch-drv-rates"></div>
       <div id="ch-drv-rates" class="chart"></div>
       <p class="note" data-i18n="note_rates"></p>
       <details class="explain"><summary data-i18n="exp_rates_h"></summary><div data-i18n-html="exp_rates_html"></div></details>
@@ -357,25 +311,25 @@
     <div class="row two">
       <div class="panel">
         <h3 data-i18n="drv_h_oil">金銀 對 原油（WTI）</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_lbma_pm"></span></span>
-          <span><i class="dot" style="background:var(--silver)"></i><span data-i18n="leg_sif80"></span></span>
-          <span><i class="dot" style="background:var(--down)"></i><span data-i18n="leg_wti"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-drv-oil"></div>
         <div id="ch-drv-oil" class="chart tall"></div>
         <p class="note" data-i18n="note_oil"></p>
         <details class="explain"><summary data-i18n="exp_oil_h"></summary><div data-i18n-html="exp_oil_html"></div></details>
       </div>
       <div class="panel">
         <h3 data-i18n="drv_h_cpi">通脹：消費物價指數 對 10 年期盈虧平衡通脹率</h3>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--gold)"></i><span data-i18n="leg_cpi"></span></span>
-          <span><i class="dot" style="background:var(--comex)"></i><span data-i18n="leg_be"></span></span>
-        </div>
+        <div class="legend" data-legend-for="ch-drv-cpi"></div>
         <div id="ch-drv-cpi" class="chart tall"></div>
         <p class="note" data-i18n="note_cpi"></p>
         <details class="explain"><summary data-i18n="exp_cpi_h"></summary><div data-i18n-html="exp_cpi_html"></div></details>
       </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="drv_h_lease">黃金同白銀租賃利率（期貨價差推算）</h3>
+      <div class="legend" data-legend-for="ch-drv-lease"></div>
+      <div id="ch-drv-lease" class="chart"></div>
+      <p class="note" data-i18n="note_lease"></p>
+      <details class="explain"><summary data-i18n="exp_lease_h"></summary><div data-i18n-html="exp_lease_html"></div></details>
     </div>
   </section>
 

@@ -135,3 +135,11 @@ SHFE weekly stocks (Friday dates):
 - SHFE warehouse stocks are in kilograms (on warrant).
 - SGE gold benchmarks in the WGC feed are in CNY per gram.
 - Do not add inventories across venues.
+
+## Implied gold and silver lease rate (calculated — not an official index)
+- **url:** https://query1.finance.yahoo.com/v8/finance/chart/SIZ26.CMX (and the other listed COMEX contract months: silver SI H/K/N/U/Z, gold GC G/J/M/Q/V/Z)
+- **accessed:** daily by `scripts/update.py` (`scripts/lease.py`)
+- **series:** daily closes of consecutive COMEX contract months, combined with the NY Fed EFFR (source 6)
+- **method:** implied lease (% per year) = EFFR − ((far ÷ near)^(365 ÷ days between expiries) − 1) × 100, using the two nearest contract months whose first-notice date is still ahead, and only on days when the near contract is ≤ 200 days from expiry. First-notice and last-trade dates are approximated from the calendar (last business day of the prior month; third-last business day of the delivery month).
+- **history:** past days are kept in `data/history/lease/lease_points.json` and never rewritten (only the latest three dates may be revised), because Yahoo only serves some contract months after they expire. The series rolls to the next pair (for example silver Z26/H27 → H27/K27) after first notice, so it can step at each roll.
+- **notes:** This is a **proxy**. It is not Bloomberg's .SILVER G / .GOLD G index, not LBMA GOFO (discontinued 30 Jan 2015) or SIFO (2012), and not Monetary Metals' rate; none of those has a free machine-readable feed (Monetary Metals publishes chart images only). Level and moves can differ from the quoted index, and the latest day is revised if the session has not closed. EFFR stands in for true borrowing cost; storage and margin are ignored.
