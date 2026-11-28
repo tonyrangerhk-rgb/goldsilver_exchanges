@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-11-28 08:52 HKT",
-    "compiled_at_iso": "2026-11-28T08:52:28+08:00",
+    "compiled_at_hkt": "2026-11-28 17:25 HKT",
+    "compiled_at_iso": "2026-11-28T17:25:10+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -15,16 +15,16 @@
   },
   "kpis": {
     "lbma_gold_pm_usd": {
-      "date": "2026-11-26",
-      "value": 3578.9
+      "date": "2026-11-27",
+      "value": 3634.5
     },
     "lbma_gold_am_usd": {
-      "date": "2026-11-26",
-      "value": 3562.4
+      "date": "2026-11-27",
+      "value": 3672.1
     },
     "comex_gold_fut_usd": {
       "date": "2026-11-27",
-      "value": 3668.5,
+      "value": 3639.60009765625,
       "info": {
         "symbol": "GC=F",
         "exchange": "CMX",
@@ -38,7 +38,7 @@
     },
     "comex_silver_fut_usd": {
       "date": "2026-11-27",
-      "value": 43.70199966430664,
+      "value": 43.16699981689453,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
@@ -51,17 +51,17 @@
       }
     },
     "au_ag_ratio_comex": {
-      "value": 83.94352725685975,
+      "value": 84.31440945849097,
       "basis": "COMEX GC=F ÷ SI=F",
       "as_of": "2026-11-27"
     },
     "sge_gold_pm_cny_per_g": {
-      "date": "2026-11-26",
-      "value": 765.96
+      "date": "2026-11-27",
+      "value": 784.26
     },
     "sge_gold_pm_usd_per_toz": {
-      "value": 3568.0723513146627,
-      "note": "SGE PM 765.96 CNY/g on 2026-11-26 converted with H.10 CNY per USD 6.677 on 2026-11-20."
+      "value": 3653.3192624184517,
+      "note": "SGE PM 784.26 CNY/g on 2026-11-27 converted with H.10 CNY per USD 6.677 on 2026-11-20."
     },
     "effr": {
       "date": "2026-11-25",
@@ -1238,18 +1238,18 @@
       ]
     },
     "comex_gold": {
-      "as_of_report": "2026-11-25",
-      "as_of_activity": "2026-11-24",
+      "as_of_report": "2026-11-27",
+      "as_of_activity": "2026-11-25",
       "latest": {
         "metal": "gold",
-        "report_date": "2026-11-25",
-        "activity_date": "2026-11-24",
-        "source_file": "Gold_Stocks_20261125.xls",
+        "report_date": "2026-11-27",
+        "activity_date": "2026-11-25",
+        "source_file": "Gold_Stocks_20261127.xls",
         "totals_toz": {
-          "registered": 14236858.720999997,
+          "registered": 14228857.920999998,
           "pledged": 1829548.073,
-          "eligible": 8482623.576,
-          "combined": 22719482.297
+          "eligible": 8384079.431999999,
+          "combined": 22612937.352999996
         },
         "depositories": [
           {
@@ -1261,17 +1261,17 @@
           },
           {
             "name": "BRINK'S, INC.",
-            "registered": 5299691.908999998,
+            "registered": 5291691.108999998,
             "pledged": 623071.92,
-            "eligible": 1393713.98,
+            "eligible": 1401714.78,
             "total": 6693405.888999999
           },
           {
             "name": "DELAWARE DEPOSITORY",
             "registered": 59651.89700000001,
             "pledged": 6501.656,
-            "eligible": 122361.853,
-            "total": 182013.75
+            "eligible": 118089.24,
+            "total": 177741.13700000002
           },
           {
             "name": "HSBC BANK, USA",
@@ -1291,8 +1291,8 @@
             "name": "JP MORGAN CHASE BANK NA",
             "registered": 2086561.3819999995,
             "pledged": 619573.147,
-            "eligible": 2170774.008,
-            "total": 4257335.39
+            "eligible": 2106472.008,
+            "total": 4193033.3899999997
           },
           {
             "name": "LOOMIS INTERNATIONAL (US) LLC",
@@ -1312,8 +1312,8 @@
             "name": "MANFRA, TORDELLA & BROOKES, LLC",
             "registered": 1320160.6350000002,
             "pledged": 90749.171,
-            "eligible": 611461.7009999998,
-            "total": 1931622.3360000001
+            "eligible": 573491.3699999998,
+            "total": 1893652.005
           },
           {
             "name": "STONEX PRECIOUS METALS LLC",
@@ -2202,53 +2202,61 @@
           1829548.073,
           8482623.576,
           22719482.297
+        ],
+        [
+          "2026-11-27",
+          "2026-11-25",
+          14228857.920999998,
+          1829548.073,
+          8384079.431999999,
+          22612937.352999996
         ]
       ]
     },
     "comex_silver": {
-      "as_of_report": "2026-11-25",
-      "as_of_activity": "2026-11-24",
+      "as_of_report": "2026-11-27",
+      "as_of_activity": "2026-11-25",
       "latest": {
         "metal": "silver",
-        "report_date": "2026-11-25",
-        "activity_date": "2026-11-24",
-        "source_file": "Silver_stocks_20261125.xls",
+        "report_date": "2026-11-27",
+        "activity_date": "2026-11-25",
+        "source_file": "Silver_stocks_20261127.xls",
         "totals_toz": {
-          "registered": 97902985.31599998,
+          "registered": 97407168.81289998,
           "pledged": null,
-          "eligible": 228446827.73439997,
-          "combined": 326349813.05039996
+          "eligible": 225597340.7365,
+          "combined": 323004509.5494
         },
         "depositories": [
           {
             "name": "ASAHI DEPOSITORY LLC",
-            "registered": 37720841.42799999,
-            "eligible": 12398497.407,
-            "total": 50119338.834999986
+            "registered": 38312443.52799999,
+            "eligible": 10294597.157,
+            "total": 48607040.68499999
           },
           {
             "name": "BRINK'S, INC.",
-            "registered": 13744069.754,
-            "eligible": 28166493.340999994,
+            "registered": 13695604.824,
+            "eligible": 28214958.270999998,
             "total": 41910563.095
           },
           {
             "name": "CNT DEPOSITORY, INC.",
-            "registered": 14571896.425999999,
-            "eligible": 7847770.173999999,
-            "total": 22419666.599999998
+            "registered": 13926973.9299,
+            "eligible": 8482568.890099999,
+            "total": 22409542.82
           },
           {
             "name": "DELAWARE DEPOSITORY",
-            "registered": 2310280.4819999994,
-            "eligible": 13844185.470000006,
-            "total": 16154465.952000005
+            "registered": 2297548.695,
+            "eligible": 13841200.536,
+            "total": 16138749.231
           },
           {
             "name": "HSBC BANK, USA",
             "registered": 2828609.65,
-            "eligible": 21360264.355,
-            "total": 24188874.005
+            "eligible": 20751630.245,
+            "total": 23580239.895
           },
           {
             "name": "INTERNATIONAL DEPOSITORY SERVICES OF DELAWARE",
@@ -2258,14 +2266,14 @@
           },
           {
             "name": "JP MORGAN CHASE BANK NA",
-            "registered": 5747829.96,
-            "eligible": 115109406.98300001,
-            "total": 120857236.943
+            "registered": 5531753.28,
+            "eligible": 114724218.36300002,
+            "total": 120255971.64300002
           },
           {
             "name": "LOOMIS INTERNATIONAL (US) LLC",
-            "registered": 7114344.596999999,
-            "eligible": 15199310.508000007,
+            "registered": 7104564.976999999,
+            "eligible": 15209090.128000006,
             "total": 22313655.105000004
           },
           {
@@ -2282,9 +2290,9 @@
           },
           {
             "name": "MANFRA, TORDELLA & BROOKES, LLC",
-            "registered": 6803694.762,
-            "eligible": 4476504.9044,
-            "total": 11280199.6664
+            "registered": 6648251.672,
+            "eligible": 4034682.5544,
+            "total": 10682934.2264
           },
           {
             "name": "STONEX PRECIOUS METALS LLC",
@@ -3804,6 +3812,14 @@
           null,
           228446827.73439997,
           326349813.05039996
+        ],
+        [
+          "2026-11-27",
+          "2026-11-25",
+          97407168.81289998,
+          null,
+          225597340.7365,
+          323004509.5494
         ]
       ]
     }
@@ -5325,6 +5341,10 @@
       [
         "2026-11-26",
         3578.9
+      ],
+      [
+        "2026-11-27",
+        3634.5
       ]
     ],
     "lbma_am": [
@@ -6855,6 +6875,10 @@
       [
         "2026-11-26",
         3562.4
+      ],
+      [
+        "2026-11-27",
+        3672.1
       ]
     ],
     "sge_pm": [
@@ -8329,6 +8353,10 @@
       [
         "2026-11-26",
         765.96
+      ],
+      [
+        "2026-11-27",
+        784.26
       ]
     ],
     "sge_am": [
@@ -9803,6 +9831,10 @@
       [
         "2026-11-26",
         768.24
+      ],
+      [
+        "2026-11-27",
+        775.47
       ]
     ],
     "gcf": [
@@ -22383,8 +22415,8 @@
       ],
       [
         "2026-11-27",
-        3668.5,
-        228331
+        3639.6001,
+        124601
       ]
     ],
     "sif": [
@@ -34960,8 +34992,8 @@
       ],
       [
         "2026-11-27",
-        43.702,
-        98031
+        43.167,
+        48110
       ]
     ],
     "clearing_implied": [
@@ -129289,7 +129321,7 @@
   "fetch_status": {
     "wgc": {
       "status": "ok",
-      "as_of": "2026-11-26",
+      "as_of": "2026-11-27",
       "note": null,
       "url": "https://fsapi.gold.org/api/goldprice/v13/chart/main?period=10y"
     },
@@ -129380,19 +129412,19 @@
     "shfe": {
       "status": "ok",
       "as_of": "2026-11-27",
-      "note": "1 new week file(s)",
+      "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "comex_gold": {
+    "Gold_Stocks_20260622.xls": {
       "status": "ok",
-      "as_of": "2026-11-25",
-      "note": "kept existing history; archive listing failed: HTTPSConnectionPool(host='web.archive.org', port=443): Max retries exceeded with url: /cdx/search/cdx?url=https%3A%2F%2Fwww.cmegroup.com%2Fdelivery_reports%2FGold_Stocks.xls&output=json&fl=t...",
+      "as_of": "2026-11-27",
+      "note": "Internet Archive fallback; 1 new file(s), history reused",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "comex_silver": {
+    "Silver_stocks_20260729.xls": {
       "status": "ok",
-      "as_of": "2026-11-25",
-      "note": "kept existing history; archive listing failed: HTTPSConnectionPool(host='web.archive.org', port=443): Max retries exceeded with url: /cdx/search/cdx?url=https%3A%2F%2Fwww.cmegroup.com%2Fdelivery_reports%2FSilver_stocks.xls&output=json&fl...",
+      "as_of": "2026-11-27",
+      "note": "Internet Archive fallback; 1 new file(s), history reused",
       "url": "https://www.cmegroup.com/delivery_reports/Silver_stocks.xls"
     }
   }
