@@ -67,8 +67,23 @@
       <div class="glossary-item"><dt data-i18n="g_clear_t"></dt><dd data-i18n="g_clear_d"></dd></div>
     </dl>
     </details>
-    <div class="ticker" id="overview-ticker" data-i18n-aria="ticker_aria" aria-label="市場數據走馬燈"></div>
-    <p class="note ticker-note" data-i18n="ticker_note">庫存數字來自唔同市場、定義唔同，唔好加埋當全球存貨。</p>
+    <details class="kpi-wrap" id="overview-kpis">
+      <summary>
+        <span class="kpi-wrap-title" data-i18n="kpi_wrap_h">市場數字</span>
+        <span class="kpi-wrap-hint kpi-wrap-open" data-i18n="kpi_wrap_open">按一下展開格仔</span>
+        <span class="kpi-wrap-hint kpi-wrap-close" data-i18n="kpi_wrap_close">按一下收起</span>
+        <span class="kpi-compact" id="kpi-compact"></span>
+      </summary>
+      <div class="kpi-wrap-body">
+        <h3 class="panel" data-i18n="prices_snap_h">價格速覽</h3>
+        <div id="kpis" class="kpis"></div>
+        <h3 class="panel" style="margin-top:18px" data-i18n="inv_snap_h">庫存速覽 — 唔好將呢啲數字加埋</h3>
+        <div id="inv-kpis" class="kpis"></div>
+        <h3 class="panel" style="margin-top:18px" data-i18n="macro_h">宏觀速覽</h3>
+        <div id="macro-kpis" class="kpis"></div>
+        <p class="note" data-i18n="ticker_note">庫存數字來自唔同市場、定義唔同，唔好加埋當全球存貨。</p>
+      </div>
+    </details>
     <details class="explain"><summary data-i18n="exp_overview_kpis"></summary><div data-i18n-html="exp_overview_kpis_html"></div></details>
   </section>
 

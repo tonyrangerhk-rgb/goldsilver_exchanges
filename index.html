@@ -100,8 +100,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12.5px;max-width:90ch}
 /* v2: glossary, beginner explain, language */
 :lang(zh-HK) .lbl,
 :lang(zh-HK) .kpi .k,
-:lang(zh-HK) .tick-k,
-:lang(zh-HK) .tick-g,
+:lang(zh-HK) .kpi-compact .c-k,
 :lang(zh-HK) table.data th{
   text-transform:none;
   letter-spacing:0;
@@ -159,33 +158,60 @@ details.glossary-wrap > .glossary{padding:8px 14px 14px;margin-top:8px;margin-bo
 .glossary-item dd{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
 .kpi .k{text-wrap:balance}
 
-/* v4: overview ticker + compact tape */
-.ticker{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);overflow:hidden;min-height:46px}
-.ticker-note{margin-top:8px;margin-bottom:0}
-.ticker-viewport{overflow:hidden;height:46px}
-.ticker-track{display:flex;width:max-content;height:46px;align-items:center;animation:gsx-ticker var(--ticker-dur,60s) linear infinite}
-.ticker:hover .ticker-track,
-.ticker:focus-within .ticker-track{animation-play-state:paused}
-.ticker-seq{display:flex;align-items:center;height:46px;padding-inline:12px 2rem;flex:0 0 auto}
-.tick-group{display:inline-flex;align-items:center;flex:0 0 auto}
-.tick{display:inline-flex;align-items:baseline;gap:8px;padding:0 2px;white-space:nowrap}
-.tick-g{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);margin-inline-end:12px;white-space:nowrap}
-.tick-k{font-size:11px;color:var(--muted);font-weight:600}
-.tick-v{font-family:var(--f-display);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
-.tick-s{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.tick-sep{width:1px;height:22px;background:var(--line);margin:0 14px;flex:0 0 auto;display:inline-block}
-.ticker-mobile{display:none}
-@media (max-width:720px){
-  .ticker{min-height:92px}
-  .ticker-desktop{display:none}
-  .ticker-mobile{display:block}
+/* v10: overview tiles, collapsed by default */
+details.kpi-wrap{
+  margin:14px 0 4px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--soft);
 }
-.ticker-static .ticker-track{animation:none}
-.ticker-static .ticker-viewport{overflow-x:auto}
-@keyframes gsx-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){
-  .ticker-track{animation:none}
-  .ticker-viewport{overflow-x:auto}
+details.kpi-wrap > summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 12px;
+  font-family:var(--f-display);
+  font-weight:600;
+  user-select:none;
+  font-size:15px;
+  padding:10px 14px;
+  min-height:44px; /* comfortable tap target on phones */
+}
+details.kpi-wrap > summary:focus{outline:none}
+details.kpi-wrap > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+details.kpi-wrap > summary::-webkit-details-marker{display:none}
+details.kpi-wrap > summary::marker{content:""}
+details.kpi-wrap > summary::before{
+  content:"";
+  width:0;height:0;
+  border-top:5px solid transparent;
+  border-bottom:5px solid transparent;
+  border-left:6px solid var(--muted);
+  flex:0 0 auto;
+  transition:transform .15s ease;
+}
+details.kpi-wrap[open] > summary::before{transform:rotate(90deg)}
+details.kpi-wrap[open] > summary{border-bottom:1px solid var(--line)}
+.kpi-wrap-title{font-size:15px}
+.kpi-wrap-hint{font-size:12.5px;color:var(--muted);font-weight:500;margin-left:auto}
+.kpi-wrap-close{display:none}
+details.kpi-wrap[open] .kpi-wrap-open{display:none}
+details.kpi-wrap[open] .kpi-wrap-close{display:inline}
+.kpi-compact{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%;padding-top:2px}
+.kpi-compact .c{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
+.kpi-compact .c-k{font-size:12px;color:var(--muted);font-weight:600}
+.kpi-compact .c-v{font-family:var(--f-display);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+details.kpi-wrap[open] .kpi-compact{display:none}
+.kpi-wrap-body{padding:8px 14px 14px}
+.kpi-wrap-body > .panel{margin-top:12px;margin-bottom:0;font-size:15px}
+.kpi-wrap-body > .kpis{margin-top:8px}
+.kpi-wrap-body > .note{margin-top:12px}
+@media (max-width:720px){
+  .kpi{padding:12px}
+  .kpi .v{font-size:22px}
+  .kpi-compact .c-v{font-size:17px}
 }
 
 /* v6: legend swatches generated from the same SERIES registry as the charts */
@@ -272,8 +298,23 @@ body{overflow-x:hidden}
       <div class="glossary-item"><dt data-i18n="g_clear_t"></dt><dd data-i18n="g_clear_d"></dd></div>
     </dl>
     </details>
-    <div class="ticker" id="overview-ticker" data-i18n-aria="ticker_aria" aria-label="市場數據走馬燈"></div>
-    <p class="note ticker-note" data-i18n="ticker_note">庫存數字來自唔同市場、定義唔同，唔好加埋當全球存貨。</p>
+    <details class="kpi-wrap" id="overview-kpis">
+      <summary>
+        <span class="kpi-wrap-title" data-i18n="kpi_wrap_h">市場數字</span>
+        <span class="kpi-wrap-hint kpi-wrap-open" data-i18n="kpi_wrap_open">按一下展開格仔</span>
+        <span class="kpi-wrap-hint kpi-wrap-close" data-i18n="kpi_wrap_close">按一下收起</span>
+        <span class="kpi-compact" id="kpi-compact"></span>
+      </summary>
+      <div class="kpi-wrap-body">
+        <h3 class="panel" data-i18n="prices_snap_h">價格速覽</h3>
+        <div id="kpis" class="kpis"></div>
+        <h3 class="panel" style="margin-top:18px" data-i18n="inv_snap_h">庫存速覽 — 唔好將呢啲數字加埋</h3>
+        <div id="inv-kpis" class="kpis"></div>
+        <h3 class="panel" style="margin-top:18px" data-i18n="macro_h">宏觀速覽</h3>
+        <div id="macro-kpis" class="kpis"></div>
+        <p class="note" data-i18n="ticker_note">庫存數字來自唔同市場、定義唔同，唔好加埋當全球存貨。</p>
+      </div>
+    </details>
     <details class="explain"><summary data-i18n="exp_overview_kpis"></summary><div data-i18n-html="exp_overview_kpis_html"></div></details>
   </section>
 
@@ -638,11 +679,15 @@ const I18N = {
     "range_10y": "10年",
     "range_all": "全部",
     "no_data_in_window": "呢個時間範圍入面冇資料點。呢組數列可能係每週或每月先更新，試下揀長啲嘅範圍。",
-    "ticker_aria": "市場數據走馬燈",
-    "ticker_g_prices": "價格",
-    "ticker_g_inv": "庫存",
-    "ticker_g_macro": "宏觀",
     "ticker_note": "庫存數字來自唔同市場、定義唔同，唔好加埋當全球存貨。",
+    "kpi_wrap_h": "市場數字",
+    "kpi_wrap_open": "按一下展開格仔",
+    "kpi_wrap_close": "按一下收起",
+    "prices_snap_h": "價格速覽",
+    "kpi_compact_au": "倫敦金（下午）",
+    "kpi_compact_ag": "白銀期貨",
+    "kpi_compact_m_au": "黃金保證金",
+    "kpi_compact_m_ag": "白銀保證金",
     "metal_lbl": "合約",
     "metal_gold": "黃金",
     "metal_silver": "白銀",
@@ -1065,11 +1110,15 @@ const I18N = {
     "range_10y": "10 years",
     "range_all": "Max",
     "no_data_in_window": "No observations fall in this window. This series may be weekly or monthly — try a longer range.",
-    "ticker_aria": "Market data ticker",
-    "ticker_g_prices": "Prices",
-    "ticker_g_inv": "Inventories",
-    "ticker_g_macro": "Macro",
     "ticker_note": "Inventory figures use different definitions and must not be added together as a global stock.",
+    "kpi_wrap_h": "Market figures",
+    "kpi_wrap_open": "Tap to expand the tiles",
+    "kpi_wrap_close": "Tap to collapse",
+    "prices_snap_h": "Price snapshot",
+    "kpi_compact_au": "LBMA gold (PM)",
+    "kpi_compact_ag": "Silver futures",
+    "kpi_compact_m_au": "Gold margin",
+    "kpi_compact_m_ag": "Silver margin",
     "metal_lbl": "Contract",
     "metal_gold": "Gold",
     "metal_silver": "Silver",
@@ -1808,13 +1857,12 @@ function rangeAfter(isoFrom){
 
 /* ---------- renderers ---------- */
 function renderKpis(){
-  const root=$('#overview-ticker'); if(!root) return;
   const k=DATA.kpis, unit=state.unit;
-  const inv=DATA.inventories;
+  const inv=DATA.inventories || {};
   const gcf=k.comex_gold_fut_usd, sif=k.comex_silver_fut_usd;
   const yoy=k.cpi_yoy;
-  const cpiIdx = DATA.drivers.cpi && DATA.drivers.cpi.length ? fmtN(DATA.drivers.cpi[DATA.drivers.cpi.length-1][1],3) : '—';
-  const lb=inv.lbma.latest, sh=inv.shfe.latest, cg=inv.comex_gold.latest, cs=inv.comex_silver.latest;
+  const cpiIdx = DATA.drivers && DATA.drivers.cpi && DATA.drivers.cpi.length ? fmtN(DATA.drivers.cpi[DATA.drivers.cpi.length-1][1],3) : '—';
+  const lb=inv.lbma && inv.lbma.latest, sh=inv.shfe && inv.shfe.latest, cg=inv.comex_gold && inv.comex_gold.latest, cs=inv.comex_silver && inv.comex_silver.latest;
 
   const prices=[
     {k:t('kpi_lbma_pm'), v:fmtUSD(k.lbma_gold_pm_usd?.value,2), s:t('kpi_lbma_pm_s',{date:fmtD(k.lbma_gold_pm_usd?.date)})},
@@ -1825,12 +1873,12 @@ function renderKpis(){
     {k:t('kpi_sge'), v:k.sge_gold_pm_cny_per_g? fmtN(k.sge_gold_pm_cny_per_g.value,2)+' CNY/g' : '—', s:t('kpi_sge_s',{date:fmtD(k.sge_gold_pm_cny_per_g?.date), usd:fmtUSD(k.sge_gold_pm_usd_per_toz?.value,2)})},
   ];
   const snaps=[
-    {k:t('kpi_lbma_au'), v:fmtQty(lb?.gold_toz, unit), s:t('kpi_lbma_au_s',{date:inv.lbma.as_of})},
-    {k:t('kpi_lbma_ag'), v:fmtQty(lb?.silver_toz, unit), s:t('kpi_lbma_ag_s',{date:inv.lbma.as_of})},
-    {k:t('kpi_comex_au'), v:fmtQty(cg?.totals_toz?.combined, unit), s:t('kpi_comex_au_s',{rep:fmtD(inv.comex_gold.as_of_report), act:fmtD(inv.comex_gold.as_of_activity)})},
-    {k:t('kpi_comex_ag'), v:fmtQty(cs?.totals_toz?.combined, unit), s:t('kpi_comex_ag_s',{rep:fmtD(inv.comex_silver.as_of_report), act:fmtD(inv.comex_silver.as_of_activity)})},
-    {k:t('kpi_shfe_au'), v:fmtQty(sh?.gold_kg, unit, {from:'kg'}), s:t('kpi_shfe_au_s',{date:fmtD(inv.shfe.as_of)})},
-    {k:t('kpi_shfe_ag'), v:fmtQty(sh?.silver_kg, unit, {from:'kg'}), s:t('kpi_shfe_ag_s',{date:fmtD(inv.shfe.as_of)})},
+    {k:t('kpi_lbma_au'), v:fmtQty(lb?.gold_toz, unit), s:t('kpi_lbma_au_s',{date:inv.lbma && inv.lbma.as_of})},
+    {k:t('kpi_lbma_ag'), v:fmtQty(lb?.silver_toz, unit), s:t('kpi_lbma_ag_s',{date:inv.lbma && inv.lbma.as_of})},
+    {k:t('kpi_comex_au'), v:fmtQty(cg?.totals_toz?.combined, unit), s:t('kpi_comex_au_s',{rep:fmtD(inv.comex_gold && inv.comex_gold.as_of_report), act:fmtD(inv.comex_gold && inv.comex_gold.as_of_activity)})},
+    {k:t('kpi_comex_ag'), v:fmtQty(cs?.totals_toz?.combined, unit), s:t('kpi_comex_ag_s',{rep:fmtD(inv.comex_silver && inv.comex_silver.as_of_report), act:fmtD(inv.comex_silver && inv.comex_silver.as_of_activity)})},
+    {k:t('kpi_shfe_au'), v:fmtQty(sh?.gold_kg, unit, {from:'kg'}), s:t('kpi_shfe_au_s',{date:fmtD(inv.shfe && inv.shfe.as_of)})},
+    {k:t('kpi_shfe_ag'), v:fmtQty(sh?.silver_kg, unit, {from:'kg'}), s:t('kpi_shfe_ag_s',{date:fmtD(inv.shfe && inv.shfe.as_of)})},
   ];
   const macros=[
     {k:t('kpi_effr'), v:fmtN(k.effr?.value,2)+'%', s:t('kpi_effr_s',{date:fmtD(k.effr?.date)})},
@@ -1841,60 +1889,39 @@ function renderKpis(){
     {k:t('kpi_dollar'), v:fmtN(k.broad_dollar?.value,2), s:t('kpi_dollar_s',{date:fmtD(k.broad_dollar?.date)})},
     {k:t('kpi_cpi'), v:fmtN(yoy?.value,2)+'%', s:t('kpi_cpi_s',{date:fmtD(yoy?.date), idx:cpiIdx})},
   ];
-
   const ls=k.lease_silver, lg=k.lease_gold;
   if(ls||lg){
     const f=v=>v==null?'—':leaseFmt(v);
     if(ls) macros.push({k:t('kpi_lease_silver'), v:f(ls.value), s:t('kpi_lease_silver_s',{date:fmtD(ls.date), pair:leasePair(ls.pair)})});
     if(lg) macros.push({k:t('kpi_lease_gold'), v:f(lg.value), s:t('kpi_lease_gold_s',{date:fmtD(lg.date), pair:leasePair(lg.pair)})});
   }
-
   const mg=DATA.margins&&DATA.margins.latest;
   if(mg&&mg.gold&&mg.silver){
     macros.push({k:t('kpi_margin_au'), v:fmtN(mg.gold.pct,1)+'%', s:t('kpi_margin_s',{date:fmtD(mg.gold.date)})});
     macros.push({k:t('kpi_margin_ag'), v:fmtN(mg.silver.pct,1)+'%', s:t('kpi_margin_s',{date:fmtD(mg.silver.date)})});
   }
 
-  function ticksHtml(items){
-    return items.map((i,idx)=> (idx?'<span class="tick-sep" aria-hidden="true"></span>':'') +
-      `<span class="tick"><span class="tick-k">${i.k}</span><span class="tick-v">${i.v}</span><span class="tick-s">${i.s}</span></span>`
-    ).join('');
+  function tiles(items){
+    return items.map(i=>`<div class="kpi"><div class="k">${i.k}</div><div class="v">${i.v}</div><div class="s">${i.s}</div></div>`).join('');
   }
-  function groupHtml(label, items){
-    return `<span class="tick-group"><span class="tick-g">${label}</span>${ticksHtml(items)}</span>`;
-  }
-  function seqHtml(groups){
-    return groups.map((g,i)=> (i?'<span class="tick-sep" aria-hidden="true"></span>':'') + groupHtml(g[0], g[1])).join('');
-  }
-  function rowHtml(groups, extraClass){
-    const seq=seqHtml(groups);
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dup = reduce ? '' : `<div class="ticker-seq" aria-hidden="true">${seq}</div>`;
-    return `<div class="ticker-viewport ${extraClass||''}"><div class="ticker-track"><div class="ticker-seq">${seq}</div>${dup}</div></div>`;
-  }
+  const el=$('#kpis'), snap=$('#inv-kpis'), macro=$('#macro-kpis');
+  if(el) el.innerHTML=tiles(prices);
+  if(snap) snap.innerHTML=tiles(snaps);
+  if(macro) macro.innerHTML=tiles(macros);
 
-  const allGroups=[[t('ticker_g_prices'),prices],[t('ticker_g_inv'),snaps],[t('ticker_g_macro'),macros]];
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  root.classList.toggle('ticker-static', !!reduce);
-  root.setAttribute('aria-label', t('ticker_aria'));
-  root.innerHTML =
-    rowHtml(allGroups, 'ticker-desktop') +
-    rowHtml([[t('ticker_g_prices'),prices]], 'ticker-mobile') +
-    rowHtml([[t('ticker_g_inv'),snaps],[t('ticker_g_macro'),macros]], 'ticker-mobile');
-
-  // Constant scroll speed (~70px/s) based on one sequence width
-  requestAnimationFrame(()=>{
-    root.querySelectorAll('.ticker-viewport').forEach(vp=>{
-      const seq=vp.querySelector('.ticker-seq');
-      const track=vp.querySelector('.ticker-track');
-      if(!seq||!track) return;
-      const w=seq.offsetWidth || 800;
-      const dur=Math.max(24, w/70);
-      track.style.setProperty('--ticker-dur', dur.toFixed(1)+'s');
-    });
-  });
+  const compact=[
+    {k:t('kpi_compact_au'), v:fmtUSD(k.lbma_gold_pm_usd?.value,2)},
+    {k:t('kpi_compact_ag'), v:fmtUSD(sif?.value,2)},
+  ];
+  if(mg&&mg.gold&&mg.silver){
+    compact.push({k:t('kpi_compact_m_au'), v:fmtN(mg.gold.pct,1)+'%'});
+    compact.push({k:t('kpi_compact_m_ag'), v:fmtN(mg.silver.pct,1)+'%'});
+  }
+  const cEl=$('#kpi-compact');
+  if(cEl){
+    cEl.innerHTML=compact.map(i=>`<span class="c"><span class="c-k">${i.k}</span><span class="c-v">${i.v}</span></span>`).join('');
+  }
 }
-
 
 function chipWindow(host){
   const pressed=$('[data-range][aria-pressed="true"]', (host && host.closest ? host.closest('section') : null) || document);

@@ -352,13 +352,12 @@ function rangeAfter(isoFrom){
 
 /* ---------- renderers ---------- */
 function renderKpis(){
-  const root=$('#overview-ticker'); if(!root) return;
   const k=DATA.kpis, unit=state.unit;
-  const inv=DATA.inventories;
+  const inv=DATA.inventories || {};
   const gcf=k.comex_gold_fut_usd, sif=k.comex_silver_fut_usd;
   const yoy=k.cpi_yoy;
-  const cpiIdx = DATA.drivers.cpi && DATA.drivers.cpi.length ? fmtN(DATA.drivers.cpi[DATA.drivers.cpi.length-1][1],3) : '—';
-  const lb=inv.lbma.latest, sh=inv.shfe.latest, cg=inv.comex_gold.latest, cs=inv.comex_silver.latest;
+  const cpiIdx = DATA.drivers && DATA.drivers.cpi && DATA.drivers.cpi.length ? fmtN(DATA.drivers.cpi[DATA.drivers.cpi.length-1][1],3) : '—';
+  const lb=inv.lbma && inv.lbma.latest, sh=inv.shfe && inv.shfe.latest, cg=inv.comex_gold && inv.comex_gold.latest, cs=inv.comex_silver && inv.comex_silver.latest;
 
   const prices=[
     {k:t('kpi_lbma_pm'), v:fmtUSD(k.lbma_gold_pm_usd?.value,2), s:t('kpi_lbma_pm_s',{date:fmtD(k.lbma_gold_pm_usd?.date)})},
@@ -369,12 +368,12 @@ function renderKpis(){
     {k:t('kpi_sge'), v:k.sge_gold_pm_cny_per_g? fmtN(k.sge_gold_pm_cny_per_g.value,2)+' CNY/g' : '—', s:t('kpi_sge_s',{date:fmtD(k.sge_gold_pm_cny_per_g?.date), usd:fmtUSD(k.sge_gold_pm_usd_per_toz?.value,2)})},
   ];
   const snaps=[
-    {k:t('kpi_lbma_au'), v:fmtQty(lb?.gold_toz, unit), s:t('kpi_lbma_au_s',{date:inv.lbma.as_of})},
-    {k:t('kpi_lbma_ag'), v:fmtQty(lb?.silver_toz, unit), s:t('kpi_lbma_ag_s',{date:inv.lbma.as_of})},
-    {k:t('kpi_comex_au'), v:fmtQty(cg?.totals_toz?.combined, unit), s:t('kpi_comex_au_s',{rep:fmtD(inv.comex_gold.as_of_report), act:fmtD(inv.comex_gold.as_of_activity)})},
-    {k:t('kpi_comex_ag'), v:fmtQty(cs?.totals_toz?.combined, unit), s:t('kpi_comex_ag_s',{rep:fmtD(inv.comex_silver.as_of_report), act:fmtD(inv.comex_silver.as_of_activity)})},
-    {k:t('kpi_shfe_au'), v:fmtQty(sh?.gold_kg, unit, {from:'kg'}), s:t('kpi_shfe_au_s',{date:fmtD(inv.shfe.as_of)})},
-    {k:t('kpi_shfe_ag'), v:fmtQty(sh?.silver_kg, unit, {from:'kg'}), s:t('kpi_shfe_ag_s',{date:fmtD(inv.shfe.as_of)})},
+    {k:t('kpi_lbma_au'), v:fmtQty(lb?.gold_toz, unit), s:t('kpi_lbma_au_s',{date:inv.lbma && inv.lbma.as_of})},
+    {k:t('kpi_lbma_ag'), v:fmtQty(lb?.silver_toz, unit), s:t('kpi_lbma_ag_s',{date:inv.lbma && inv.lbma.as_of})},
+    {k:t('kpi_comex_au'), v:fmtQty(cg?.totals_toz?.combined, unit), s:t('kpi_comex_au_s',{rep:fmtD(inv.comex_gold && inv.comex_gold.as_of_report), act:fmtD(inv.comex_gold && inv.comex_gold.as_of_activity)})},
+    {k:t('kpi_comex_ag'), v:fmtQty(cs?.totals_toz?.combined, unit), s:t('kpi_comex_ag_s',{rep:fmtD(inv.comex_silver && inv.comex_silver.as_of_report), act:fmtD(inv.comex_silver && inv.comex_silver.as_of_activity)})},
+    {k:t('kpi_shfe_au'), v:fmtQty(sh?.gold_kg, unit, {from:'kg'}), s:t('kpi_shfe_au_s',{date:fmtD(inv.shfe && inv.shfe.as_of)})},
+    {k:t('kpi_shfe_ag'), v:fmtQty(sh?.silver_kg, unit, {from:'kg'}), s:t('kpi_shfe_ag_s',{date:fmtD(inv.shfe && inv.shfe.as_of)})},
   ];
   const macros=[
     {k:t('kpi_effr'), v:fmtN(k.effr?.value,2)+'%', s:t('kpi_effr_s',{date:fmtD(k.effr?.date)})},
@@ -385,60 +384,39 @@ function renderKpis(){
     {k:t('kpi_dollar'), v:fmtN(k.broad_dollar?.value,2), s:t('kpi_dollar_s',{date:fmtD(k.broad_dollar?.date)})},
     {k:t('kpi_cpi'), v:fmtN(yoy?.value,2)+'%', s:t('kpi_cpi_s',{date:fmtD(yoy?.date), idx:cpiIdx})},
   ];
-
   const ls=k.lease_silver, lg=k.lease_gold;
   if(ls||lg){
     const f=v=>v==null?'—':leaseFmt(v);
     if(ls) macros.push({k:t('kpi_lease_silver'), v:f(ls.value), s:t('kpi_lease_silver_s',{date:fmtD(ls.date), pair:leasePair(ls.pair)})});
     if(lg) macros.push({k:t('kpi_lease_gold'), v:f(lg.value), s:t('kpi_lease_gold_s',{date:fmtD(lg.date), pair:leasePair(lg.pair)})});
   }
-
   const mg=DATA.margins&&DATA.margins.latest;
   if(mg&&mg.gold&&mg.silver){
     macros.push({k:t('kpi_margin_au'), v:fmtN(mg.gold.pct,1)+'%', s:t('kpi_margin_s',{date:fmtD(mg.gold.date)})});
     macros.push({k:t('kpi_margin_ag'), v:fmtN(mg.silver.pct,1)+'%', s:t('kpi_margin_s',{date:fmtD(mg.silver.date)})});
   }
 
-  function ticksHtml(items){
-    return items.map((i,idx)=> (idx?'<span class="tick-sep" aria-hidden="true"></span>':'') +
-      `<span class="tick"><span class="tick-k">${i.k}</span><span class="tick-v">${i.v}</span><span class="tick-s">${i.s}</span></span>`
-    ).join('');
+  function tiles(items){
+    return items.map(i=>`<div class="kpi"><div class="k">${i.k}</div><div class="v">${i.v}</div><div class="s">${i.s}</div></div>`).join('');
   }
-  function groupHtml(label, items){
-    return `<span class="tick-group"><span class="tick-g">${label}</span>${ticksHtml(items)}</span>`;
-  }
-  function seqHtml(groups){
-    return groups.map((g,i)=> (i?'<span class="tick-sep" aria-hidden="true"></span>':'') + groupHtml(g[0], g[1])).join('');
-  }
-  function rowHtml(groups, extraClass){
-    const seq=seqHtml(groups);
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dup = reduce ? '' : `<div class="ticker-seq" aria-hidden="true">${seq}</div>`;
-    return `<div class="ticker-viewport ${extraClass||''}"><div class="ticker-track"><div class="ticker-seq">${seq}</div>${dup}</div></div>`;
-  }
+  const el=$('#kpis'), snap=$('#inv-kpis'), macro=$('#macro-kpis');
+  if(el) el.innerHTML=tiles(prices);
+  if(snap) snap.innerHTML=tiles(snaps);
+  if(macro) macro.innerHTML=tiles(macros);
 
-  const allGroups=[[t('ticker_g_prices'),prices],[t('ticker_g_inv'),snaps],[t('ticker_g_macro'),macros]];
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  root.classList.toggle('ticker-static', !!reduce);
-  root.setAttribute('aria-label', t('ticker_aria'));
-  root.innerHTML =
-    rowHtml(allGroups, 'ticker-desktop') +
-    rowHtml([[t('ticker_g_prices'),prices]], 'ticker-mobile') +
-    rowHtml([[t('ticker_g_inv'),snaps],[t('ticker_g_macro'),macros]], 'ticker-mobile');
-
-  // Constant scroll speed (~70px/s) based on one sequence width
-  requestAnimationFrame(()=>{
-    root.querySelectorAll('.ticker-viewport').forEach(vp=>{
-      const seq=vp.querySelector('.ticker-seq');
-      const track=vp.querySelector('.ticker-track');
-      if(!seq||!track) return;
-      const w=seq.offsetWidth || 800;
-      const dur=Math.max(24, w/70);
-      track.style.setProperty('--ticker-dur', dur.toFixed(1)+'s');
-    });
-  });
+  const compact=[
+    {k:t('kpi_compact_au'), v:fmtUSD(k.lbma_gold_pm_usd?.value,2)},
+    {k:t('kpi_compact_ag'), v:fmtUSD(sif?.value,2)},
+  ];
+  if(mg&&mg.gold&&mg.silver){
+    compact.push({k:t('kpi_compact_m_au'), v:fmtN(mg.gold.pct,1)+'%'});
+    compact.push({k:t('kpi_compact_m_ag'), v:fmtN(mg.silver.pct,1)+'%'});
+  }
+  const cEl=$('#kpi-compact');
+  if(cEl){
+    cEl.innerHTML=compact.map(i=>`<span class="c"><span class="c-k">${i.k}</span><span class="c-v">${i.v}</span></span>`).join('');
+  }
 }
-
 
 function chipWindow(host){
   const pressed=$('[data-range][aria-pressed="true"]', (host && host.closest ? host.closest('section') : null) || document);

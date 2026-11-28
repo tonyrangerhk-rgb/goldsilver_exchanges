@@ -90,8 +90,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12.5px;max-width:90ch}
 /* v2: glossary, beginner explain, language */
 :lang(zh-HK) .lbl,
 :lang(zh-HK) .kpi .k,
-:lang(zh-HK) .tick-k,
-:lang(zh-HK) .tick-g,
+:lang(zh-HK) .kpi-compact .c-k,
 :lang(zh-HK) table.data th{
   text-transform:none;
   letter-spacing:0;
@@ -149,33 +148,60 @@ details.glossary-wrap > .glossary{padding:8px 14px 14px;margin-top:8px;margin-bo
 .glossary-item dd{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
 .kpi .k{text-wrap:balance}
 
-/* v4: overview ticker + compact tape */
-.ticker{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);overflow:hidden;min-height:46px}
-.ticker-note{margin-top:8px;margin-bottom:0}
-.ticker-viewport{overflow:hidden;height:46px}
-.ticker-track{display:flex;width:max-content;height:46px;align-items:center;animation:gsx-ticker var(--ticker-dur,60s) linear infinite}
-.ticker:hover .ticker-track,
-.ticker:focus-within .ticker-track{animation-play-state:paused}
-.ticker-seq{display:flex;align-items:center;height:46px;padding-inline:12px 2rem;flex:0 0 auto}
-.tick-group{display:inline-flex;align-items:center;flex:0 0 auto}
-.tick{display:inline-flex;align-items:baseline;gap:8px;padding:0 2px;white-space:nowrap}
-.tick-g{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);margin-inline-end:12px;white-space:nowrap}
-.tick-k{font-size:11px;color:var(--muted);font-weight:600}
-.tick-v{font-family:var(--f-display);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
-.tick-s{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.tick-sep{width:1px;height:22px;background:var(--line);margin:0 14px;flex:0 0 auto;display:inline-block}
-.ticker-mobile{display:none}
-@media (max-width:720px){
-  .ticker{min-height:92px}
-  .ticker-desktop{display:none}
-  .ticker-mobile{display:block}
+/* v10: overview tiles, collapsed by default */
+details.kpi-wrap{
+  margin:14px 0 4px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--soft);
 }
-.ticker-static .ticker-track{animation:none}
-.ticker-static .ticker-viewport{overflow-x:auto}
-@keyframes gsx-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){
-  .ticker-track{animation:none}
-  .ticker-viewport{overflow-x:auto}
+details.kpi-wrap > summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 12px;
+  font-family:var(--f-display);
+  font-weight:600;
+  user-select:none;
+  font-size:15px;
+  padding:10px 14px;
+  min-height:44px; /* comfortable tap target on phones */
+}
+details.kpi-wrap > summary:focus{outline:none}
+details.kpi-wrap > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+details.kpi-wrap > summary::-webkit-details-marker{display:none}
+details.kpi-wrap > summary::marker{content:""}
+details.kpi-wrap > summary::before{
+  content:"";
+  width:0;height:0;
+  border-top:5px solid transparent;
+  border-bottom:5px solid transparent;
+  border-left:6px solid var(--muted);
+  flex:0 0 auto;
+  transition:transform .15s ease;
+}
+details.kpi-wrap[open] > summary::before{transform:rotate(90deg)}
+details.kpi-wrap[open] > summary{border-bottom:1px solid var(--line)}
+.kpi-wrap-title{font-size:15px}
+.kpi-wrap-hint{font-size:12.5px;color:var(--muted);font-weight:500;margin-left:auto}
+.kpi-wrap-close{display:none}
+details.kpi-wrap[open] .kpi-wrap-open{display:none}
+details.kpi-wrap[open] .kpi-wrap-close{display:inline}
+.kpi-compact{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%;padding-top:2px}
+.kpi-compact .c{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
+.kpi-compact .c-k{font-size:12px;color:var(--muted);font-weight:600}
+.kpi-compact .c-v{font-family:var(--f-display);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+details.kpi-wrap[open] .kpi-compact{display:none}
+.kpi-wrap-body{padding:8px 14px 14px}
+.kpi-wrap-body > .panel{margin-top:12px;margin-bottom:0;font-size:15px}
+.kpi-wrap-body > .kpis{margin-top:8px}
+.kpi-wrap-body > .note{margin-top:12px}
+@media (max-width:720px){
+  .kpi{padding:12px}
+  .kpi .v{font-size:22px}
+  .kpi-compact .c-v{font-size:17px}
 }
 
 /* v6: legend swatches generated from the same SERIES registry as the charts */
