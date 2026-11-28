@@ -152,7 +152,8 @@ const SERIES = {
   mm_long:{c:'--up'}, mm_short:{c:'--down'}, oi_r:{c:'--muted',dash:1},
   real:{c:'--down'}, dollar:{c:'--hk'}, effr:{c:'--comex'}, dgs10:{c:'--down'},
   be:{c:'--lbma',dash:1}, wti:{c:'--shfe'}, cpi:{c:'--sge'},
-  lease_silver:{c:'--silver'}, lease_gold:{c:'--gold'}
+  lease_silver:{c:'--silver'}, lease_gold:{c:'--gold'},
+  margin_au:{c:'--gold'}, margin_ag:{c:'--silver'}, margin_usd_au:{c:'--gold'}, margin_usd_ag:{c:'--silver'}
 };
 function resolveSeries(s){
   const d=SERIES[s.id];
@@ -237,7 +238,7 @@ function lineChart(host, series, opt={}){
   }
   // x ticks ~ 6
   const xt=[];
-  const nXt = W<480 ? 2 : 5;
+  const nXt = W<480 ? 2 : W<680 ? 3 : 5;
   for(let i=0;i<=nXt;i++){
     const t=t0+(t1-t0)*i/nXt;
     xt.push(t);
@@ -390,6 +391,12 @@ function renderKpis(){
     const f=v=>v==null?'—':leaseFmt(v);
     if(ls) macros.push({k:t('kpi_lease_silver'), v:f(ls.value), s:t('kpi_lease_silver_s',{date:fmtD(ls.date), pair:leasePair(ls.pair)})});
     if(lg) macros.push({k:t('kpi_lease_gold'), v:f(lg.value), s:t('kpi_lease_gold_s',{date:fmtD(lg.date), pair:leasePair(lg.pair)})});
+  }
+
+  const mg=DATA.margins&&DATA.margins.latest;
+  if(mg&&mg.gold&&mg.silver){
+    macros.push({k:t('kpi_margin_au'), v:fmtN(mg.gold.pct,1)+'%', s:t('kpi_margin_s',{date:fmtD(mg.gold.date)})});
+    macros.push({k:t('kpi_margin_ag'), v:fmtN(mg.silver.pct,1)+'%', s:t('kpi_margin_s',{date:fmtD(mg.silver.date)})});
   }
 
   function ticksHtml(items){
@@ -723,6 +730,70 @@ function renderLease(win){
   lineChart(host, lines, {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_lease'), includeZero:true, t0, t1:dataMax});
 }
 
+
+/* ---------- CME margin requirements ---------- */
+function marginPctAt(steps, iso){
+  let v=null;
+  for(const [d,p] of steps){ if(d<=iso) v=p; else break; }
+  return v;
+}
+function renderMargins(){
+  const sec=$('#margins'); if(!sec) return;
+  const M=DATA.margins;
+  const hostP=$('#ch-margin-pct'), hostU=$('#ch-margin-usd');
+  if(!M||!M.steps||!M.steps.gold||!M.steps.gold.length){
+    [hostP,hostU].forEach(h=>{ if(h){ h.innerHTML='<p class="note">'+t('no_data')+'</p>'; fillLegend(h,[]); } });
+    return;
+  }
+  const win=chipWindow(sec);
+  const gcf=DATA.prices.gcf.map(r=>[r[0], r[1]]);
+  const sif=DATA.prices.sif.map(r=>[r[0], r[1]]);
+  const startIso=M.start||M.steps.gold[0][0];
+  const lastIso=(gcf.length?gcf[gcf.length-1][0]:M.steps.gold[M.steps.gold.length-1][0]);
+  // calendar-day step series: the rate in force on each day (flat between changes, vertical at a change)
+  const days=[];
+  for(let tm=parseD(startIso), end=parseD(lastIso); tm<=end; tm+=86400000) days.push(new Date(tm).toISOString().slice(0,10));
+  const pctAu=days.map(d=>[d, marginPctAt(M.steps.gold,d)]);
+  const pctAg=days.map(d=>[d, marginPctAt(M.steps.silver,d)]);
+  const pf=v=>fmtN(v,1)+'%';
+  const common={t0: parseD(startIso), t1: parseD(lastIso)};
+  const o=Object.assign({}, common);
+  if(win.span!=null){ delete o.t0; o.span=win.span; }
+  lineChart(hostP, [
+    {id:'margin_au', data:pctAu, fmt:pf},
+    {id:'margin_ag', data:pctAg, fmt:pf}
+  ], Object.assign({fmtL:v=>fmtN(v,0)+'%', yLabelL:t('y_margin_pct'), zeroMax:true}, o));
+  const oz=M.contracts;
+  const usd=(rows,steps,size)=>rows.filter(r=>r[0]>=startIso).map(r=>{ const p=marginPctAt(steps,r[0]); return p==null?null:[r[0], r[1]*size*p/100]; }).filter(Boolean);
+  const uAu=usd(gcf, M.steps.gold, oz.gold.oz), uAg=usd(sif, M.steps.silver, oz.silver.oz);
+  const uf=v=>'$'+fmtN(v,0);
+  lineChart(hostU, [
+    {id:'margin_usd_au', data:uAu, fmt:uf},
+    {id:'margin_usd_ag', data:uAg, fmt:uf}
+  ], Object.assign({fmtL:v=>'$'+fmtN(v/1000,0)+'k', yLabelL:t('y_margin_usd'), zeroMax:true}, o));
+  // latest line
+  const L=M.latest||{};
+  let html='';
+  if(L.gold&&L.silver){
+    html=t('mrg_latest',{g:fmtN(L.gold.pct,1), gd:fmtD(L.gold.date), gf:L.gold.from==null?'—':fmtN(L.gold.from,1),
+                         s:fmtN(L.silver.pct,1), sd:fmtD(L.silver.date), sf:L.silver.from==null?'—':fmtN(L.silver.from,1)});
+    if(uAu.length&&uAg.length){
+      html+=' '+t('mrg_usd_latest',{date:fmtD(lastIso), gu:uf(uAu[uAu.length-1][1]), su:uf(uAg[uAg.length-1][1])});
+    }
+  }
+  $('#margin-latest').innerHTML=html;
+  // change log
+  const tb=$('#tbl-margins');
+  const rows=(M.events||[]).map(e=>{
+    const metal=t(e.metal==='gold'?'metal_gold':'metal_silver');
+    const chg=e.from==null ? t('mrg_from_usd',{to:fmtN(e.to,1)}) : fmtN(e.from,1)+'% → '+fmtN(e.to,1)+'%';
+    const label=t(e.type==='cme_notice'?'mrg_notice_cme':'mrg_notice_news',{n:e.notice});
+    const link=e.url?`<a href="${e.url}" target="_blank" rel="noopener">${label}</a>`:label;
+    return `<tr><td class="asof">${fmtD(e.date)}</td><td>${metal}</td><td>${chg}</td><td>${e.hrp==null?'—':fmtN(e.hrp,1)+'%'}</td><td>${link}</td></tr>`;
+  }).join('');
+  tb.innerHTML='<thead><tr><th>'+t('th_effective')+'</th><th>'+t('th_metal')+'</th><th>'+t('th_change')+'</th><th>'+t('th_hrp')+'</th><th>'+t('th_notice')+'</th></tr></thead><tbody>'+rows+'</tbody>';
+}
+
 function renderSources(){
   const box=$('#src-list');
   box.innerHTML=DATA.sources.map((s,i)=>`<div class="src"><strong>${i+1}. ${s.name||''}</strong><br>
@@ -743,6 +814,7 @@ function renderAll(){
   renderFutures();
   renderPrices();
   renderPositioning();
+  renderMargins();
   renderDrivers();
 }
 
@@ -771,6 +843,7 @@ function init(){
   bindRanges($('#futures'), renderFutures);
   bindRanges($('#prices-block'), renderPrices);
   bindRanges($('#positioning'), renderPositioning);
+  bindRanges($('#margins'), renderMargins);
   bindRanges($('#drivers'), renderDrivers);
   $all('#pos-metal button').forEach(b=>b.addEventListener('click',()=>{
     $all('#pos-metal button').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));

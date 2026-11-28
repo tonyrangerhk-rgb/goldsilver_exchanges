@@ -1,0 +1,182 @@
+{
+  "meta": {
+    "description": "CME COMEX initial margin (performance bond) for 100 oz Gold (GC) and 5,000 oz Silver (SI), outright, month 1, non-HRP accounts, as % of contract value. Maintenance = initial for these contracts. HRP (heightened risk profile) initial = 110% of the non-HRP rate.",
+    "contracts": {
+      "gold": {
+        "code": "GC",
+        "oz": 100
+      },
+      "silver": {
+        "code": "SI",
+        "oz": 5000
+      }
+    },
+    "hrp_factor": 1.1,
+    "pct_regime_start": "2026-01-13",
+    "effective_note": "Dates are the day the notice says rates take effect 'after the close of business'; the new rate therefore applies from the next trading session.",
+    "last_notice_checked": 389,
+    "compiled": "2026-11-28",
+    "coverage_note": "History starts 2026-01-13, when CME began setting gold/silver margins as a % of notional (earlier margins were fixed USD amounts and are not charted)."
+  },
+  "gold": [
+    {
+      "effective_after_close": "2026-01-13",
+      "from_pct": null,
+      "to_pct": 5,
+      "hrp_pct": 5.5,
+      "notice": "26-019",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/01/chadv26-019.pdf",
+      "note": "CME switched metals margins from fixed USD to % of contract value. Previous: GC USD 24,000 (non-HRP)."
+    },
+    {
+      "effective_after_close": "2026-01-30",
+      "from_pct": 5,
+      "to_pct": 6,
+      "hrp_pct": 6.6,
+      "notice": "26-038",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/01/chadv26-038.pdf"
+    },
+    {
+      "effective_after_close": "2026-02-02",
+      "from_pct": 6,
+      "to_pct": 8,
+      "hrp_pct": 8.8,
+      "notice": "26-041",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/01/chadv26-041.pdf"
+    },
+    {
+      "effective_after_close": "2026-02-06",
+      "from_pct": 8,
+      "to_pct": 9,
+      "hrp_pct": 9.9,
+      "notice": "26-057",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/02/chadv26-057.pdf"
+    },
+    {
+      "effective_after_close": "2026-03-06",
+      "from_pct": 9,
+      "to_pct": 7,
+      "hrp_pct": 7.7,
+      "notice": "26-095",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/03/chadv26-095.pdf"
+    },
+    {
+      "effective_after_close": "2026-04-24",
+      "from_pct": 7,
+      "to_pct": 6,
+      "hrp_pct": 6.6,
+      "notice": "26-157",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/04/chadv26-157.pdf"
+    },
+    {
+      "effective_after_close": "2026-05-29",
+      "from_pct": 6,
+      "to_pct": 5,
+      "hrp_pct": 5.5,
+      "notice": "26-198",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/05/chadv26-198.pdf"
+    },
+    {
+      "effective_after_close": "2026-11-24",
+      "from_pct": 5,
+      "to_pct": 6,
+      "hrp_pct": 6.6,
+      "notice": "26-389",
+      "source_type": "news_citing_cme_notice",
+      "url": "https://www.cmegroup.com/notices/clearing/2026/11/26-389.html",
+      "note": "CME advisory 26-389 (issued 2026-11-23). The advisory PDF could not be retrieved; values are as reported by news (Goldreporter, Invezz, Kettner Edelmetalle, Finin2min) citing the notice. HRP 6.6% per Finin2min."
+    }
+  ],
+  "silver": [
+    {
+      "effective_after_close": "2026-01-13",
+      "from_pct": null,
+      "to_pct": 9,
+      "hrp_pct": 9.9,
+      "notice": "26-019",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/01/chadv26-019.pdf",
+      "note": "CME switched metals margins from fixed USD to % of contract value. Previous: SI USD 32,500 (non-HRP)."
+    },
+    {
+      "effective_after_close": "2026-01-28",
+      "from_pct": 9,
+      "to_pct": 11,
+      "hrp_pct": 12.1,
+      "notice": "26-035",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/01/chadv26-035.pdf"
+    },
+    {
+      "effective_after_close": "2026-02-02",
+      "from_pct": 11,
+      "to_pct": 15,
+      "hrp_pct": 16.5,
+      "notice": "26-041",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/01/chadv26-041.pdf"
+    },
+    {
+      "effective_after_close": "2026-02-06",
+      "from_pct": 15,
+      "to_pct": 18,
+      "hrp_pct": 19.8,
+      "notice": "26-057",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/02/chadv26-057.pdf"
+    },
+    {
+      "effective_after_close": "2026-03-06",
+      "from_pct": 18,
+      "to_pct": 14,
+      "hrp_pct": 15.4,
+      "notice": "26-095",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/03/chadv26-095.pdf"
+    },
+    {
+      "effective_after_close": "2026-04-24",
+      "from_pct": 14,
+      "to_pct": 11,
+      "hrp_pct": 12.1,
+      "notice": "26-157",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/04/chadv26-157.pdf"
+    },
+    {
+      "effective_after_close": "2026-05-29",
+      "from_pct": 11,
+      "to_pct": 10,
+      "hrp_pct": 11,
+      "notice": "26-198",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/05/chadv26-198.pdf"
+    },
+    {
+      "effective_after_close": "2026-10-09",
+      "from_pct": 10,
+      "to_pct": 8,
+      "hrp_pct": 8.8,
+      "notice": "26-336",
+      "source_type": "cme_notice",
+      "url": "https://www.cmegroup.com/content/dam/cmegroup/notices/clearing/2026/10/chadv26-336.pdf"
+    },
+    {
+      "effective_after_close": "2026-11-24",
+      "from_pct": 8,
+      "to_pct": 9,
+      "hrp_pct": 9.9,
+      "notice": "26-389",
+      "source_type": "news_citing_cme_notice",
+      "url": "https://www.cmegroup.com/notices/clearing/2026/11/26-389.html",
+      "note": "CME advisory 26-389 (issued 2026-11-23). The advisory PDF could not be retrieved; values are as reported by news (Goldreporter, Invezz, Kettner Edelmetalle, Aktiencheck, Finin2min) citing the notice. HRP 9.9% per Finin2min."
+    }
+  ]
+}

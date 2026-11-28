@@ -54,6 +54,7 @@ Automatically refreshed when the daily job can download them:
 - SHFE weekly warehouse reports
 - COMEX Daily Metal Stocks (live CME or Internet Archive; history accumulates)
 - CFTC Commitments of Traders (futures-only)
+- CME COMEX gold / silver margin requirements (% of contract value, from CME clearing advisories, from 2026-01-13): history in `data/history/margins/margins.json`; `scripts/margins.py` looks for new advisories daily but CME often blocks scripts, in which case the last data is kept and new changes are added to that file by hand
 - Implied gold / silver lease rate: calculated from COMEX contract-month calendar spreads (Yahoo chart API) minus EFFR; a proxy, **not** the Bloomberg .SILVER G / .GOLD G index. See `scripts/lease.py`; daily values accumulate in `data/history/lease/lease_points.json`
 
 Left as labelled gaps (no reliable free automatic series in this pipeline): the official lease-rate indices (Bloomberg .SILVER G / .GOLD G, LBMA GOFO/SIFO), official CME volume/delivery-notice files, a free official daily LBMA Silver Price history, SGE inventory and volume, HKEX and CGSE time series, options volume and put/call, and SHFE futures volume/open interest.

@@ -12,6 +12,7 @@
       <button type="button" data-go="futures" data-i18n="nav_futures">期貨同場外</button>
       <button type="button" data-go="options" data-i18n="nav_options">期權</button>
       <button type="button" data-go="positioning" data-i18n="nav_positioning">持倉</button>
+      <button type="button" data-go="margins" data-i18n="nav_margins">保證金</button>
       <button type="button" data-go="drivers" data-i18n="nav_drivers">影響金價因素</button>
       <button type="button" data-go="hongkong" data-i18n="nav_hongkong">香港</button>
       <button type="button" data-go="sources" data-i18n="nav_sources">來源</button>
@@ -58,6 +59,7 @@
       <div class="glossary-item"><dt data-i18n="g_oi_t"></dt><dd data-i18n="g_oi_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_reg_t"></dt><dd data-i18n="g_reg_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_real_t"></dt><dd data-i18n="g_real_d"></dd></div>
+      <div class="glossary-item"><dt data-i18n="g_margin_t"></dt><dd data-i18n="g_margin_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_lease_t"></dt><dd data-i18n="g_lease_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_ratio_t"></dt><dd data-i18n="g_ratio_d"></dd></div>
       <div class="glossary-item"><dt data-i18n="g_oz_t"></dt><dd data-i18n="g_oz_d"></dd></div>
@@ -271,6 +273,34 @@
     </div>
     <p class="note" data-i18n="note_cot"></p>
     <p class="lead" id="cot-latest"></p>
+  </section>
+
+  <section class="card" id="margins">
+    <h2 data-i18n="margins">COMEX 保證金要求（CME）</h2>
+    <p class="lead" data-i18n-html="mrg_lead"></p>
+    <div class="chips">
+      <span class="lbl" data-i18n="window_lbl">時間範圍</span>
+      <button class="pill" type="button" data-range="6m" data-i18n="range_6m">6個月</button>
+      <button class="pill" type="button" data-range="all" aria-pressed="true" data-i18n="range_all">全部</button>
+    </div>
+    <div class="row two">
+      <div class="panel">
+        <h3 data-i18n="mrg_h_pct">保證金比率（佔合約價值 %）</h3>
+        <div class="legend" data-legend-for="ch-margin-pct"></div>
+        <div id="ch-margin-pct" class="chart tall"></div>
+        <p class="note" data-i18n="note_margin_pct"></p>
+        <details class="explain"><summary data-i18n="exp_mrg_h"></summary><div data-i18n-html="exp_mrg_html"></div></details>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="mrg_h_usd">一張合約要放幾多按金（推算，美元）</h3>
+        <div class="legend" data-legend-for="ch-margin-usd"></div>
+        <div id="ch-margin-usd" class="chart tall"></div>
+        <p class="note" data-i18n="note_margin_usd"></p>
+        <details class="explain"><summary data-i18n="exp_mrg_usd_h"></summary><div data-i18n-html="exp_mrg_usd_html"></div></details>
+      </div>
+    </div>
+    <p class="lead" id="margin-latest"></p>
+    <details class="explain"><summary data-i18n="mrg_tbl_h"></summary><div class="table-wrap"><table class="data" id="tbl-margins"></table></div></details>
   </section>
 
   <section class="card" id="drivers">

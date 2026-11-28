@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dataset_lib as lib  # noqa: E402
 import lease as lease_mod  # noqa: E402
+import margins as margins_mod  # noqa: E402
 
 HKT = timezone(timedelta(hours=8))
 CACHE = ROOT / "data" / "cache"
@@ -33,6 +34,7 @@ RAW = ROOT / "data" / "raw"
 HIST_COMEX = ROOT / "data" / "history" / "comex"
 HIST_SHFE = ROOT / "data" / "history" / "shfe"
 HIST_LEASE = ROOT / "data" / "history" / "lease" / "lease_points.json"
+HIST_MARGINS = ROOT / "data" / "history" / "margins" / "margins.json"
 DATA_PATH = ROOT / "data.json"
 UA = (
     "Mozilla/5.0 (compatible; GSX-Dashboard/1.0; +https://github.com/) "
@@ -156,6 +158,28 @@ def fetch_yahoo(symbol: str, dest_name: str):
         record(name, "fail", note=str(e), url=url)
         log(f"  Yahoo {symbol} failed: {e}")
         return None
+
+
+def fetch_margins():
+    """CME COMEX gold/silver margin changes (% of contract value). Never raises; keeps last data."""
+    name = "cme_margin_notices"
+    try:
+        doc = margins_mod.load(HIST_MARGINS)
+    except Exception as e:
+        record(name, "kept", note=f"margins.json unreadable: {e}")
+        return
+    try:
+        found, newest, status, note = margins_mod.fetch_new_events(SESSION, doc, today_hkt(), log=log)
+        changed = margins_mod.merge(doc, found, newest)
+        if changed:
+            margins_mod.save(HIST_MARGINS, doc)
+        n_new = sum(len(v) for v in found.values())
+        latest = max((e["effective_after_close"] for m in ("gold", "silver") for e in doc[m]), default=None)
+        record(name, status, as_of=latest, note=note or (f"{n_new} new change(s)" if n_new else "no new change"),
+               url="https://www.cmegroup.com/notices/clearing/")
+    except Exception as e:
+        log(f"  margin notices failed: {e}")
+        record(name, "kept", note=str(e))
 
 
 def fetch_lease():
@@ -594,6 +618,7 @@ def pack_slim(prev: dict) -> dict:
         "positioning": deepcopy(prev.get("positioning") or {}),
         "drivers": deepcopy(prev.get("drivers") or {}),
         "lease": deepcopy(prev.get("lease") or {}),
+        "margins": deepcopy(prev.get("margins") or {}),
     }
 
     # ---- prices / WGC ----
@@ -765,6 +790,35 @@ def pack_slim(prev: dict) -> dict:
             STATUS["yahoo_lease_contracts"]["note"] = str(e)
         elif "yahoo_lease_contracts" not in STATUS:
             record("yahoo_lease_contracts", "kept", note=str(e))
+
+    # ---- CME margin requirements (history file is the source of truth) ----
+    try:
+        mdoc = margins_mod.load(HIST_MARGINS)
+        payload = margins_mod.to_payload(mdoc)
+        if not payload["steps"]["gold"] or not payload["steps"]["silver"]:
+            raise ValueError("empty margin history")
+        data["margins"] = payload
+    except Exception as e:
+        log(f"  margins payload failed, keeping previous: {e}")
+    if not any(g.get("topic") == "CME margin advisories (automatic pickup)" for g in data.get("gaps") or []):
+        data.setdefault("gaps", []).append({
+            "topic": "CME margin advisories (automatic pickup)",
+            "detail": ("cmegroup.com often blocks automated access (HTTP 403). The daily job tries to read new margin advisories "
+                       "from CME or the Internet Archive and keeps the last data if it cannot. A new change then has to be added by "
+                       "hand to data/history/margins/margins.json (each row carries its advisory number and link)."),
+        })
+    if not any("margin" in (x.get("name") or "").lower() for x in data.get("sources") or []):
+        data.setdefault("sources", []).append({
+            "name": "CME Group clearing advisories — Performance Bond Requirements (COMEX gold GC and silver SI margins)",
+            "url": "https://www.cmegroup.com/notices/clearing/",
+            "page": "https://www.cmegroup.com/clearing/margins/",
+            "accessed": today_hkt().isoformat(),
+            "series": "Initial/maintenance margin as % of contract value, non-HRP, month 1, from 2026-01-13",
+            "notes": ("Each change is taken from the CME advisory PDF listed in data/history/margins/margins.json "
+                      "(the 2026-11-24 change is from news citing advisory 26-389). The daily job scans for new advisories "
+                      "but cmegroup.com often blocks automated access; if so the last data is kept and a change can be added by hand. "
+                      "Dates are 'effective after the close of business'."),
+        })
 
     # static, honest labels for this series (added once)
     if not any(g.get("topic") == "Official lease-rate index" for g in data.get("gaps") or []):
@@ -970,6 +1024,7 @@ def setup_paths():
     HIST_COMEX.mkdir(parents=True, exist_ok=True)
     HIST_SHFE.mkdir(parents=True, exist_ok=True)
     HIST_LEASE.parent.mkdir(parents=True, exist_ok=True)
+    HIST_MARGINS.parent.mkdir(parents=True, exist_ok=True)
     (CACHE / "lease").mkdir(parents=True, exist_ok=True)
     (CACHE / "prices").mkdir(parents=True, exist_ok=True)
     (CACHE / "macro").mkdir(parents=True, exist_ok=True)
@@ -1036,6 +1091,7 @@ def main():
     fetch_treasury("real")
     fetch_effr()
     fetch_lease()
+    fetch_margins()
     fetch_eia_wti()
     fetch_h10()
     fetch_cpi()
