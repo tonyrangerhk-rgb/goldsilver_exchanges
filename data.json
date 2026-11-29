@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-11-28 17:25 HKT",
-    "compiled_at_iso": "2026-11-28T17:25:10+08:00",
+    "compiled_at_hkt": "2026-11-29 17:20 HKT",
+    "compiled_at_iso": "2026-11-29T17:20:59+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -24,7 +24,7 @@
     },
     "comex_gold_fut_usd": {
       "date": "2026-11-27",
-      "value": 3639.60009765625,
+      "value": 3668.5,
       "info": {
         "symbol": "GC=F",
         "exchange": "CMX",
@@ -38,7 +38,7 @@
     },
     "comex_silver_fut_usd": {
       "date": "2026-11-27",
-      "value": 43.16699981689453,
+      "value": 43.70199966430664,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
@@ -51,7 +51,7 @@
       }
     },
     "au_ag_ratio_comex": {
-      "value": 84.31440945849097,
+      "value": 83.94352725685975,
       "basis": "COMEX GC=F ÷ SI=F",
       "as_of": "2026-11-27"
     },
@@ -9838,11 +9838,6 @@
       ]
     ],
     "gcf": [
-      [
-        "2016-11-28",
-        1190.6,
-        189914
-      ],
       [
         "2016-11-29",
         1187.9,
@@ -22415,16 +22410,11 @@
       ],
       [
         "2026-11-27",
-        3639.6001,
-        124601
+        3668.5,
+        228331
       ]
     ],
     "sif": [
-      [
-        "2016-11-28",
-        16.578,
-        66688
-      ],
       [
         "2016-11-29",
         16.661,
@@ -34992,8 +34982,8 @@
       ],
       [
         "2026-11-27",
-        43.167,
-        48110
+        43.702,
+        98031
       ]
     ],
     "clearing_implied": [
@@ -129353,7 +129343,7 @@
       "status": "ok",
       "as_of": "2026-11-25",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-11-28"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-11-29"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
@@ -129415,16 +129405,16 @@
       "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20260622.xls": {
+    "Gold_Stocks_20260925.xls": {
       "status": "ok",
-      "as_of": "2026-11-27",
-      "note": "Internet Archive fallback; 1 new file(s), history reused",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "Silver_stocks_20260729.xls": {
+    "Silver_stocks_20261111.xls": {
       "status": "ok",
-      "as_of": "2026-11-27",
-      "note": "Internet Archive fallback; 1 new file(s), history reused",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Silver_stocks.xls"
     }
   }
