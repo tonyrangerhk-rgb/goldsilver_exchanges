@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-11-29 17:20 HKT",
-    "compiled_at_iso": "2026-11-29T17:20:59+08:00",
+    "compiled_at_hkt": "2026-11-30 18:32 HKT",
+    "compiled_at_iso": "2026-11-30T18:32:59+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -10,8 +10,8 @@
       "toz_per_tonne": 32150.746569,
       "grams_per_toz": 31.103477
     },
-    "anchor_date": "2026-11-27",
-    "as_of_hkt": "2026-11-27 (Asia/Hong_Kong)"
+    "anchor_date": "2026-11-30",
+    "as_of_hkt": "2026-11-30 (Asia/Hong_Kong)"
   },
   "kpis": {
     "lbma_gold_pm_usd": {
@@ -23,37 +23,37 @@
       "value": 3672.1
     },
     "comex_gold_fut_usd": {
-      "date": "2026-11-27",
-      "value": 3668.5,
+      "date": "2026-11-30",
+      "value": 3680.699951171875,
       "info": {
         "symbol": "GC=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
-        "shortName": "Gold Dec 26",
+        "shortName": "Gold Feb 27",
         "currency": "USD",
-        "regularMarketPrice": 3668.5,
-        "regularMarketTimeUtc": "2026-11-27T19:44:58+00:00",
-        "regularMarketTimeHkt": "2026-11-28 03:44 HKT"
+        "regularMarketPrice": 3680.7,
+        "regularMarketTimeUtc": "2026-11-30T10:16:34+00:00",
+        "regularMarketTimeHkt": "2026-11-30 18:16 HKT"
       }
     },
     "comex_silver_fut_usd": {
-      "date": "2026-11-27",
-      "value": 43.70199966430664,
+      "date": "2026-11-30",
+      "value": 44.1349983215332,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
-        "shortName": "Silver Dec 26",
+        "shortName": "Silver Mar 27",
         "currency": "USD",
-        "regularMarketPrice": 43.702,
-        "regularMarketTimeUtc": "2026-11-27T19:44:56+00:00",
-        "regularMarketTimeHkt": "2026-11-28 03:44 HKT"
+        "regularMarketPrice": 44.135,
+        "regularMarketTimeUtc": "2026-11-30T10:16:30+00:00",
+        "regularMarketTimeHkt": "2026-11-30 18:16 HKT"
       }
     },
     "au_ag_ratio_comex": {
-      "value": 83.94352725685975,
+      "value": 83.39639948226946,
       "basis": "COMEX GC=F ÷ SI=F",
-      "as_of": "2026-11-27"
+      "as_of": "2026-11-30"
     },
     "sge_gold_pm_cny_per_g": {
       "date": "2026-11-27",
@@ -92,14 +92,14 @@
       "value": 3.7172508442689933
     },
     "lease_silver": {
-      "date": "2026-11-27",
-      "value": -1.242,
-      "pair": "SIZ26/SIH27"
+      "date": "2026-11-30",
+      "value": -1.418,
+      "pair": "SIH27/SIK27"
     },
     "lease_gold": {
-      "date": "2026-11-27",
-      "value": -1.315,
-      "pair": "GCZ26/GCG27"
+      "date": "2026-11-30",
+      "value": -1.198,
+      "pair": "GCG27/GCJ27"
     }
   },
   "venues": {
@@ -9838,11 +9838,6 @@
       ]
     ],
     "gcf": [
-      [
-        "2016-11-29",
-        1187.9,
-        42124
-      ],
       [
         "2016-11-30",
         1170.8,
@@ -22410,16 +22405,16 @@
       ],
       [
         "2026-11-27",
-        3668.5,
-        228331
+        3639.6001,
+        124601
+      ],
+      [
+        "2026-11-30",
+        3680.7,
+        52421
       ]
     ],
     "sif": [
-      [
-        "2016-11-29",
-        16.661,
-        17875
-      ],
       [
         "2016-11-30",
         16.406,
@@ -34982,8 +34977,13 @@
       ],
       [
         "2026-11-27",
-        43.702,
-        98031
+        43.167,
+        48110
+      ],
+      [
+        "2026-11-30",
+        44.135,
+        21853
       ]
     ],
     "clearing_implied": [
@@ -128534,6 +128534,10 @@
         [
           "2026-11-27",
           -1.242
+        ],
+        [
+          "2026-11-30",
+          -1.418
         ]
       ],
       "gold": [
@@ -129004,12 +129008,16 @@
         [
           "2026-11-27",
           -1.315
+        ],
+        [
+          "2026-11-30",
+          -1.198
         ]
       ]
     },
     "pairs": {
-      "silver": "SIZ26/SIH27",
-      "gold": "GCZ26/GCG27"
+      "silver": "SIH27/SIK27",
+      "gold": "GCG27/GCJ27"
     },
     "effr_note": "NY Fed EFFR on or before each date"
   },
@@ -129317,13 +129325,13 @@
     },
     "yahoo_gcf": {
       "status": "ok",
-      "as_of": "2026-11-27",
+      "as_of": "2026-11-30",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1d&range=10y"
     },
     "yahoo_sif": {
       "status": "ok",
-      "as_of": "2026-11-27",
+      "as_of": "2026-11-30",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SI=F?interval=1d&range=10y"
     },
@@ -129343,11 +129351,11 @@
       "status": "ok",
       "as_of": "2026-11-25",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-11-29"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-11-30"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
-      "as_of": "2026-11-27",
+      "as_of": "2026-11-30",
       "note": "11 silver + 14 gold contract months",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SIZ26.CMX (and other listed gold/silver contract months)"
     },
@@ -129405,13 +129413,13 @@
       "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20260925.xls": {
+    "Gold_Stocks_20261119.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "Silver_stocks_20261111.xls": {
+    "Silver_stocks_20241122.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
