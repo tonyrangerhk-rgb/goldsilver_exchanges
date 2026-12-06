@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-12-05 17:42 HKT",
-    "compiled_at_iso": "2026-12-05T17:42:38+08:00",
+    "compiled_at_hkt": "2026-12-06 17:23 HKT",
+    "compiled_at_iso": "2026-12-06T17:23:29+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -38,7 +38,7 @@
     },
     "comex_silver_fut_usd": {
       "date": "2026-12-04",
-      "value": 45.68299865722656,
+      "value": 46.12300109863281,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
@@ -51,7 +51,7 @@
       }
     },
     "au_ag_ratio_comex": {
-      "value": 82.81636845285433,
+      "value": 82.02632002929815,
       "basis": "COMEX GC=F ÷ SI=F",
       "as_of": "2026-12-04"
     },
@@ -2243,49 +2243,49 @@
       ]
     },
     "comex_silver": {
-      "as_of_report": "2026-12-02",
-      "as_of_activity": "2026-12-01",
+      "as_of_report": "2026-12-04",
+      "as_of_activity": "2026-12-03",
       "latest": {
         "metal": "silver",
-        "report_date": "2026-12-02",
-        "activity_date": "2026-12-01",
-        "source_file": "Silver_stocks_20261202.xls",
+        "report_date": "2026-12-04",
+        "activity_date": "2026-12-03",
+        "source_file": "Silver_stocks_20261204.xls",
         "totals_toz": {
-          "registered": 89732027.09689999,
+          "registered": 82713774.36889997,
           "pledged": null,
-          "eligible": 225850173.2975,
-          "combined": 315582200.3944
+          "eligible": 230634587.30431005,
+          "combined": 313348361.67321
         },
         "depositories": [
           {
             "name": "ASAHI DEPOSITORY LLC",
-            "registered": 33244472.52799999,
-            "eligible": 13353343.792,
-            "total": 46597816.31999999
+            "registered": 29046077.241999988,
+            "eligible": 18740500.178,
+            "total": 47786577.41999999
           },
           {
             "name": "BRINK'S, INC.",
-            "registered": 12904150.153,
-            "eligible": 29006412.941999998,
+            "registered": 12632139.983,
+            "eligible": 29278423.112,
             "total": 41910563.095
           },
           {
             "name": "CNT DEPOSITORY, INC.",
-            "registered": 12939804.0379,
-            "eligible": 9434261.222099997,
-            "total": 22374065.259999998
+            "registered": 11406522.826900002,
+            "eligible": 10838360.032,
+            "total": 22244882.858900003
           },
           {
             "name": "DELAWARE DEPOSITORY",
             "registered": 2278170.9439999997,
-            "eligible": 13851391.547,
-            "total": 16129562.491
+            "eligible": 13850394.547,
+            "total": 16128565.491
           },
           {
             "name": "HSBC BANK, USA",
             "registered": 2828609.65,
-            "eligible": 20751630.245,
-            "total": 23580239.895
+            "eligible": 21751312.525000002,
+            "total": 24579922.175
           },
           {
             "name": "INTERNATIONAL DEPOSITORY SERVICES OF DELAWARE",
@@ -2296,14 +2296,14 @@
           {
             "name": "JP MORGAN CHASE BANK NA",
             "registered": 4971135.61,
-            "eligible": 113381846.63300002,
-            "total": 118352982.24300002
+            "eligible": 110934197.07300001,
+            "total": 115905332.68300001
           },
           {
             "name": "LOOMIS INTERNATIONAL (US) LLC",
-            "registered": 6948766.596999999,
-            "eligible": 12602994.668000007,
-            "total": 19551761.265000008
+            "registered": 6176436.546999999,
+            "eligible": 12291060.438000008,
+            "total": 18467496.985000007
           },
           {
             "name": "MALCA-AMIT ARMORED, INC.",
@@ -2313,15 +2313,15 @@
           },
           {
             "name": "MALCA-AMIT USA, LLC",
-            "registered": 533931.6370000001,
-            "eligible": 993346.0769999999,
+            "registered": 538697.337,
+            "eligible": 988580.377,
             "total": 1527277.7140000002
           },
           {
             "name": "MANFRA, TORDELLA & BROOKES, LLC",
-            "registered": 6555499.32,
-            "eligible": 4127434.9063999997,
-            "total": 10682934.2264
+            "registered": 6308497.609,
+            "eligible": 3614247.75731,
+            "total": 9922745.36631
           },
           {
             "name": "STONEX PRECIOUS METALS LLC",
@@ -3865,6 +3865,14 @@
           null,
           225850173.2975,
           315582200.3944
+        ],
+        [
+          "2026-12-04",
+          "2026-12-03",
+          82713774.36889997,
+          null,
+          230634587.30431005,
+          313348361.67321
         ]
       ]
     }
@@ -9819,11 +9827,6 @@
       ]
     ],
     "gcf": [
-      [
-        "2016-12-05",
-        1174.0,
-        358
-      ],
       [
         "2016-12-06",
         1167.6,
@@ -22397,15 +22400,10 @@
       [
         "2026-12-04",
         3783.3,
-        217253
+        191479
       ]
     ],
     "sif": [
-      [
-        "2016-12-05",
-        16.824,
-        204
-      ],
       [
         "2016-12-06",
         16.74,
@@ -34973,8 +34971,8 @@
       ],
       [
         "2026-12-04",
-        45.683,
-        749
+        46.123,
+        82889
       ]
     ],
     "clearing_implied": [
@@ -129557,7 +129555,7 @@
       "status": "ok",
       "as_of": "2026-12-03",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-05"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-06"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
@@ -129616,19 +129614,19 @@
     "shfe": {
       "status": "ok",
       "as_of": "2026-12-04",
-      "note": "1 new week file(s)",
+      "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20260710.xls": {
-      "status": "ok",
-      "as_of": "2026-12-04",
-      "note": "Internet Archive fallback; 1 new file(s), history reused",
-      "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
-    },
-    "Silver_stocks_20260311.xls": {
+    "Gold_Stocks_20261020.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
+      "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
+    },
+    "Silver_stocks_20260318.xls": {
+      "status": "ok",
+      "as_of": "2026-12-04",
+      "note": "Internet Archive fallback; 1 new file(s), history reused",
       "url": "https://www.cmegroup.com/delivery_reports/Silver_stocks.xls"
     }
   }
