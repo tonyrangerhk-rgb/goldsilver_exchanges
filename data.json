@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-12-06 17:23 HKT",
-    "compiled_at_iso": "2026-12-06T17:23:29+08:00",
+    "compiled_at_hkt": "2026-12-07 18:26 HKT",
+    "compiled_at_iso": "2026-12-07T18:26:54+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -10,8 +10,8 @@
       "toz_per_tonne": 32150.746569,
       "grams_per_toz": 31.103477
     },
-    "anchor_date": "2026-12-04",
-    "as_of_hkt": "2026-12-04 (Asia/Hong_Kong)"
+    "anchor_date": "2026-12-07",
+    "as_of_hkt": "2026-12-07 (Asia/Hong_Kong)"
   },
   "kpis": {
     "lbma_gold_pm_usd": {
@@ -23,37 +23,37 @@
       "value": 3644.9
     },
     "comex_gold_fut_usd": {
-      "date": "2026-12-04",
-      "value": 3783.300048828125,
+      "date": "2026-12-07",
+      "value": 3806.0,
       "info": {
         "symbol": "GC=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Gold Feb 27",
         "currency": "USD",
-        "regularMarketPrice": 3783.3,
-        "regularMarketTimeUtc": "2026-12-04T21:59:58+00:00",
-        "regularMarketTimeHkt": "2026-12-05 05:59 HKT"
+        "regularMarketPrice": 3806.0,
+        "regularMarketTimeUtc": "2026-12-07T10:14:53+00:00",
+        "regularMarketTimeHkt": "2026-12-07 18:14 HKT"
       }
     },
     "comex_silver_fut_usd": {
-      "date": "2026-12-04",
-      "value": 46.12300109863281,
+      "date": "2026-12-07",
+      "value": 46.040000915527344,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Silver Mar 27",
         "currency": "USD",
-        "regularMarketPrice": 46.123,
-        "regularMarketTimeUtc": "2026-12-04T21:59:58+00:00",
-        "regularMarketTimeHkt": "2026-12-05 05:59 HKT"
+        "regularMarketPrice": 46.04,
+        "regularMarketTimeUtc": "2026-12-07T10:14:54+00:00",
+        "regularMarketTimeHkt": "2026-12-07 18:14 HKT"
       }
     },
     "au_ag_ratio_comex": {
-      "value": 82.02632002929815,
+      "value": 82.66724422927622,
       "basis": "COMEX GC=F ÷ SI=F",
-      "as_of": "2026-12-04"
+      "as_of": "2026-12-07"
     },
     "sge_gold_pm_cny_per_g": {
       "date": "2026-12-04",
@@ -92,13 +92,13 @@
       "value": 3.7172508442689933
     },
     "lease_silver": {
-      "date": "2026-12-04",
-      "value": -1.766,
+      "date": "2026-12-07",
+      "value": -1.046,
       "pair": "SIH27/SIK27"
     },
     "lease_gold": {
-      "date": "2026-12-04",
-      "value": -0.967,
+      "date": "2026-12-07",
+      "value": -0.97,
       "pair": "GCG27/GCJ27"
     }
   },
@@ -9827,11 +9827,6 @@
       ]
     ],
     "gcf": [
-      [
-        "2016-12-06",
-        1167.6,
-        652
-      ],
       [
         "2016-12-07",
         1175.0,
@@ -22400,15 +22395,15 @@
       [
         "2026-12-04",
         3783.3,
-        191479
+        217253
+      ],
+      [
+        "2026-12-07",
+        3806.0,
+        55461
       ]
     ],
     "sif": [
-      [
-        "2016-12-06",
-        16.74,
-        268
-      ],
       [
         "2016-12-07",
         17.203,
@@ -34971,8 +34966,13 @@
       ],
       [
         "2026-12-04",
-        46.123,
-        82889
+        45.683,
+        749
+      ],
+      [
+        "2026-12-07",
+        46.04,
+        19376
       ]
     ],
     "clearing_implied": [
@@ -128726,6 +128726,10 @@
         [
           "2026-12-04",
           -1.766
+        ],
+        [
+          "2026-12-07",
+          -1.046
         ]
       ],
       "gold": [
@@ -129216,6 +129220,10 @@
         [
           "2026-12-04",
           -0.967
+        ],
+        [
+          "2026-12-07",
+          -0.97
         ]
       ]
     },
@@ -129529,13 +129537,13 @@
     },
     "yahoo_gcf": {
       "status": "ok",
-      "as_of": "2026-12-04",
+      "as_of": "2026-12-07",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1d&range=10y"
     },
     "yahoo_sif": {
       "status": "ok",
-      "as_of": "2026-12-04",
+      "as_of": "2026-12-07",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SI=F?interval=1d&range=10y"
     },
@@ -129555,11 +129563,11 @@
       "status": "ok",
       "as_of": "2026-12-03",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-06"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-07"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
-      "as_of": "2026-12-04",
+      "as_of": "2026-12-07",
       "note": "11 silver + 14 gold contract months",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SIZ26.CMX (and other listed gold/silver contract months)"
     },
@@ -129617,16 +129625,16 @@
       "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20261020.xls": {
+    "Gold_Stocks_20261026.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "Silver_stocks_20260318.xls": {
+    "Silver_stocks_20260917.xls": {
       "status": "ok",
-      "as_of": "2026-12-04",
-      "note": "Internet Archive fallback; 1 new file(s), history reused",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Silver_stocks.xls"
     }
   }
