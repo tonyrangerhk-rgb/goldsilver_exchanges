@@ -156,3 +156,27 @@ SHFE weekly stocks (Friday dates):
 - **other advisories checked, no gold/silver change:** 26-209, 26-223, 26-266, 26-271, 26-303, 26-326, 26-372.
 - **implied USD per contract (chart 2):** margin % × contract size × the day's COMEX front-month close (source 2). Calculated, not published by CME.
 - **automatic update:** `scripts/margins.py` (called from `scripts/update.py`) scans for new `chadv26-NNN.pdf` advisories after `last_notice_checked` (CME first, then Internet Archive) and reads the GC/SI "Non-HRP Mnth1" row. If CME blocks the request, the last data is kept (status `kept` in `fetch_status`) and the change must be added to `margins.json` by hand.
+
+## Monthly global vault stock table (pmbug-style) — `scripts/vaults.py`, `data/history/vault/`, `data/history/sge/`
+Built daily by `scripts/update.py` (`fetch_vaults()` then `vaults.build_payload()` in `pack_slim`) into `data.json → vault_stock`. All figures in metric tonnes (1 t = 32,150.7466 troy oz).
+
+**Months shown:** "this month" = the latest LBMA vault-holdings month (source 11); "last month" = the month before. A month's value for each series is the **last reading inside that month**. For "this month" only, if a series has no reading inside the month, the first reading within 12 days after month-end is used and flagged `approx` (shown with "≈"). Once a month is more than 7 days past its end, each series' value is frozen in `data/history/vault/monthly.json` and never rewritten.
+
+**Series and sources**
+- **LBMA (London vaults):** LBMA London Vault Holdings month-end figure (source 11). Gold includes gold held by the Bank of England for central banks (not split out in the file).
+- **ETF bar lists (fine troy oz per vault, as at the date on page 1):** J.P. Morgan "Bullion Weightlist" PDFs at `https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/` —
+  `BONY_SLV.pdf` (iShares Silver Trust, London + New York), `SSLNBARLIST.pdf` (iShares Physical Silver ETC, London), `SPDR_GOLD_TRUST_JPM_BARLIST.pdf` (SPDR Gold Shares JPM account, London + New York), `BONY_IAU.pdf` (iShares Gold Trust, London + New York), `SGLNBARLIST.pdf` (iShares Physical Gold ETC, London); and GLD's HSBC account `https://api.spdrgoldshares.com/api/v1/barlist?underlying=gld` (PDF; London). The vault totals and fine ounces are read from page 1. Bar lists only show the current day, so each new date is appended to `data/history/vault/snapshots.json` (`{series: {date: toz}}`) and existing dates are never overwritten. History therefore starts 2026-12-09/10; Oct 2026 ETF cells are "—", and Nov 2026 uses the 9–10 Dec readings (approx).
+- **ETFs (LBMA vaults)** = SLV London + SSLN (silver); GLD JPM London + GLD HSBC London + IAU London + SGLN (gold). This is a **lower bound**: other London-vaulted products (abrdn, WisdomTree, Invesco, Xtrackers, Amundi, etc.) had no reachable machine-readable file.
+- **LBMA free float / LBMA ex-ETFs** = LBMA − ETFs (an upper bound, since ETFs are under-counted; for gold it also contains central-bank gold).
+- **COMEX** = registered + eligible from CME Daily Metal Stocks (source 14), using the **activity date** (not the report date); last activity date in the month.
+- **SLV New York / GLD + IAU New York** = New York vault totals from the same bar lists. **COMEX − SLV** and **COMEX − GLD/IAU NY** subtract them from COMEX (assumes these bars sit in COMEX-approved vaults and are counted as eligible — the same assumption as pmbug's COMEX−SLV row; not officially confirmed, especially for gold).
+- **SHFE** = weekly warehouse warrants (source 13), kilograms ÷ 1,000.
+- **SGE (silver only)** = Shanghai Gold Exchange weekly market report (行情周報) at `https://www.sge.com.cn/sjzx/hqzb`; each report page links a PDF whose table 「上海黄金交易所指定仓库库存周报」 gives silver 上周库存 / 本周增减 / 本周库存 in kilograms. The week-end date comes from 「YYYY年第N期」 plus 「M月D日-M月D日」; the previous week's stock is stored under the date 7 days earlier. Stored in `data/history/sge/sge_silver_weekly.json`; processed report IDs are remembered so later runs only download new reports (the SGE site is slow and is retried 3 times). The report has no gold warehouse figure.
+- **SHFE + SGE** = sum of the two silver rows (their own week-end dates).
+
+**Rows not shown ("—")**
+- **PSLV / PHYS (Sprott):** sprott.com returns HTTP 403 (Cloudflare challenge) to scripts; no archived copy. Metal is at the Royal Canadian Mint anyway.
+- **MCX (India):** mcxindia.com returns HTTP 403; no free vault-stock file found.
+- **SGE gold:** not in the weekly report.
+
+**Known differences from pmbug's table (Nov 2026 silver):** LBMA matches (27,992 t). COMEX: we use 27 Nov activity (9,984.5 t) because the 30 Nov activity report (published 1 Dec) is not in our COMEX history; pmbug shows 9,936.7 t. ETFs: we count SLV + SSLN only (≈15,188 t) vs pmbug's ≈22,268 t from all London ETFs, so our free float is much higher (≈12,804 t vs 5,724 t). SHFE + SGE: 1,987.4 t (week to 27 Nov) vs pmbug 1,999.4 t (Oct: 2,225.15 vs 2,225.12). PSLV and MCX are not available.

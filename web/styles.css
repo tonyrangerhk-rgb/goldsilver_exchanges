@@ -215,3 +215,24 @@ details.kpi-wrap[open] .kpi-compact{display:none}
 /* v7: long source URLs must not widen the page on phones */
 .src,.src a,.note,.lead{overflow-wrap:anywhere}
 body{overflow-x:hidden}
+
+/* monthly global vault-stock table */
+table.data.vault td{vertical-align:top}
+table.data.vault tr.ff td{font-weight:700}
+table.data.vault tr.ff td:first-child{border-left:3px solid var(--accent)}
+table.data.vault tr.sub td:first-child{padding-left:18px}
+#vault-stock .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.data.vault .d{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+table.data.vault td.up{color:var(--up)}
+table.data.vault td.down{color:var(--down)}
+table.data.vault td.na{color:var(--muted)}
+table.data.vault sup{font-size:10px;color:var(--muted);font-weight:400}
+ol.vs-fn{margin:6px 0 0;padding-left:20px}
+ol.vs-fn li{margin:2px 0}
+@media (max-width:520px){
+  table.data.vault{font-size:12px}
+  table.data.vault th{font-size:10px}
+  table.data.vault .d{font-size:10px}
+  table.data.vault th,table.data.vault td{padding:5px 4px}
+  table.data.vault tr.sub td:first-child{padding-left:10px}
+}

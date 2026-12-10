@@ -153,7 +153,7 @@
     },
     {
       "topic": "SGE inventory and volume",
-      "detail": "SGE benchmark gold prices are included via the World Gold Council (CNY/gram). SGE warehouse inventory, volume and the official silver benchmark were not present as parseable tables in the public HTML (pages are largely JavaScript). Monthly 'Data Highlights' announcements exist on en.sge.com.cn but the figures were not extracted from a downloadable file this run."
+      "detail": "SGE benchmark gold prices are included via the World Gold Council (CNY/gram). SGE silver warehouse stock is now read from the weekly report PDF (行情周報). SGE gold warehouse stock and SGE volume tables are still not available as a parseable file."
     },
     {
       "topic": "Hong Kong volume, open interest and inventories",
@@ -178,6 +178,18 @@
     {
       "topic": "CME margin advisories (automatic pickup)",
       "detail": "cmegroup.com often blocks automated access (HTTP 403). The daily job tries to read new margin advisories from CME or the Internet Archive and keeps the last data if it cannot. A new change then has to be added by hand to data/history/margins/margins.json (each row carries its advisory number and link)."
+    },
+    {
+      "topic": "Sprott PSLV / PHYS holdings",
+      "detail": "sprott.com answers automated requests with a Cloudflare challenge (HTTP 403), so the Sprott Physical Silver Trust and Sprott Physical Gold Trust holdings are shown as '—' in the vault-stock table. Their metal is held at the Royal Canadian Mint, not in LBMA or COMEX vaults."
+    },
+    {
+      "topic": "MCX vault stocks",
+      "detail": "mcxindia.com returned HTTP 403 to scripts, and no free downloadable file of MCX accredited-vault silver stocks was found, so the MCX row is shown as '—'."
+    },
+    {
+      "topic": "Other London-vaulted ETFs",
+      "detail": "Only funds whose custodian publishes a machine-readable bar list or holdings file are counted as 'ETFs (LBMA vaults)': SLV (London part) and SSLN for silver; GLD, IAU (London parts) and SGLN for gold. Other London-vaulted products (for example abrdn SIVR/SGOL/GLTR, WisdomTree PHAG/PHAU, Invesco, Xtrackers, Amundi) were not reachable as files, so the ETF row is a lower bound and the free-float row an upper bound."
     }
   ],
   "sources": [
@@ -324,6 +336,22 @@
       "accessed": "2026-11-28",
       "series": "Initial/maintenance margin as % of contract value, non-HRP, month 1, from 2026-01-13",
       "notes": "Each change is taken from the CME advisory PDF listed in data/history/margins/margins.json (the 2026-11-24 change is from news citing advisory 26-389). The daily job scans for new advisories but cmegroup.com often blocks automated access; if so the last data is kept and a change can be added by hand. Dates are 'effective after the close of business'."
+    },
+    {
+      "name": "ETF custodian bar lists — J.P. Morgan London 'Bullion Weightlist' (SLV, SSLN, GLD, IAU, SGLN) and HSBC (GLD)",
+      "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf",
+      "page": "https://www.ishares.com/us/products/239855/ishares-silver-trust-fund",
+      "series": "Fine troy ounces held per vault (London / New York) on the as-at date printed on page 1; GLD's HSBC account from api.spdrgoldshares.com/api/v1/barlist?underlying=gld",
+      "notes": "Used for the monthly global vault-stock table. Other files: SSLNBARLIST.pdf, SPDR_GOLD_TRUST_JPM_BARLIST.pdf, BONY_IAU.pdf, SGLNBARLIST.pdf on the same J.P. Morgan host. Bar lists only show the current day, so each day's reading is kept in data/history/vault/snapshots.json and never overwritten; month values are frozen in data/history/vault/monthly.json.",
+      "accessed": "2026-12-10"
+    },
+    {
+      "name": "Shanghai Gold Exchange weekly market report (行情周報) — designated-warehouse silver stock",
+      "url": "https://www.sge.com.cn/sjzx/hqzb",
+      "page": "https://www.sge.com.cn/sjzx/hqzb",
+      "series": "上海黃金交易所指定倉庫庫存周報: silver, kilograms, week-end; each report also prints the previous week's stock",
+      "notes": "Parsed from the PDF attached to each weekly report; kept in data/history/sge/sge_silver_weekly.json. The report has no gold warehouse figure, so SGE gold is left as a gap.",
+      "accessed": "2026-12-10"
     }
   ],
   "inventories": {
@@ -129754,5 +129782,435 @@
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Silver_stocks.xls"
     }
+  },
+  "vault_stock": {
+    "months": {
+      "this": "2026-11",
+      "last": "2026-10"
+    },
+    "unit": "tonnes",
+    "silver": [
+      {
+        "id": "lbma",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 27992.289,
+          "dates": [
+            "2026-11-30"
+          ],
+          "approx": false
+        },
+        "last": {
+          "t": 28889.239,
+          "dates": [
+            "2026-10-31"
+          ],
+          "approx": false
+        },
+        "diff": -896.95
+      },
+      {
+        "id": "etf_london",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 15188.249,
+          "dates": [
+            "2026-12-09"
+          ],
+          "approx": true
+        },
+        "last": null,
+        "diff": null,
+        "funds": [
+          "slv_london",
+          "ssln_london"
+        ]
+      },
+      {
+        "id": "lbma_ff",
+        "bold": true,
+        "gap": false,
+        "this": {
+          "t": 12804.04,
+          "dates": [
+            "2026-11-30",
+            "2026-12-09"
+          ],
+          "approx": true
+        },
+        "last": null,
+        "diff": null
+      },
+      {
+        "id": "comex",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 9984.481,
+          "dates": [
+            "2026-11-27"
+          ],
+          "approx": false
+        },
+        "last": {
+          "t": 10426.25,
+          "dates": [
+            "2026-10-30"
+          ],
+          "approx": false
+        },
+        "diff": -441.769
+      },
+      {
+        "id": "etf_ny",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 2089.2,
+          "dates": [
+            "2026-12-09"
+          ],
+          "approx": true
+        },
+        "last": null,
+        "diff": null,
+        "funds": [
+          "slv_ny"
+        ]
+      },
+      {
+        "id": "comex_ff",
+        "bold": true,
+        "gap": false,
+        "this": {
+          "t": 7895.281,
+          "dates": [
+            "2026-11-27",
+            "2026-12-09"
+          ],
+          "approx": true
+        },
+        "last": null,
+        "diff": null
+      },
+      {
+        "id": "shfe",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 1212.051,
+          "dates": [
+            "2026-11-27"
+          ],
+          "approx": false
+        },
+        "last": {
+          "t": 1378.896,
+          "dates": [
+            "2026-10-30"
+          ],
+          "approx": false
+        },
+        "diff": -166.845
+      },
+      {
+        "id": "sge",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 775.365,
+          "dates": [
+            "2026-11-27"
+          ],
+          "approx": false
+        },
+        "last": {
+          "t": 846.255,
+          "dates": [
+            "2026-10-30"
+          ],
+          "approx": false
+        },
+        "diff": -70.89
+      },
+      {
+        "id": "china",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 1987.416,
+          "dates": [
+            "2026-11-27"
+          ],
+          "approx": false
+        },
+        "last": {
+          "t": 2225.151,
+          "dates": [
+            "2026-10-30"
+          ],
+          "approx": false
+        },
+        "diff": -237.735
+      },
+      {
+        "id": "pslv",
+        "bold": false,
+        "gap": true,
+        "this": null,
+        "last": null,
+        "diff": null
+      },
+      {
+        "id": "mcx",
+        "bold": false,
+        "gap": true,
+        "this": null,
+        "last": null,
+        "diff": null
+      }
+    ],
+    "gold": [
+      {
+        "id": "lbma",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 9770.815,
+          "dates": [
+            "2026-11-30"
+          ],
+          "approx": false
+        },
+        "last": {
+          "t": 9849.911,
+          "dates": [
+            "2026-10-31"
+          ],
+          "approx": false
+        },
+        "diff": -79.096
+      },
+      {
+        "id": "etf_london",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 1689.271,
+          "dates": [
+            "2026-12-09",
+            "2026-12-10"
+          ],
+          "approx": true
+        },
+        "last": null,
+        "diff": null,
+        "funds": [
+          "gld_jpm_london",
+          "gld_hsbc_london",
+          "iau_london",
+          "sgln_london"
+        ]
+      },
+      {
+        "id": "lbma_ff",
+        "bold": true,
+        "gap": false,
+        "this": {
+          "t": 8081.544,
+          "dates": [
+            "2026-11-30",
+            "2026-12-09",
+            "2026-12-10"
+          ],
+          "approx": true
+        },
+        "last": null,
+        "diff": null
+      },
+      {
+        "id": "comex",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 701.261,
+          "dates": [
+            "2026-11-27"
+          ],
+          "approx": false
+        },
+        "last": {
+          "t": 721.717,
+          "dates": [
+            "2026-10-30"
+          ],
+          "approx": false
+        },
+        "diff": -20.456
+      },
+      {
+        "id": "etf_ny",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 93.542,
+          "dates": [
+            "2026-12-09"
+          ],
+          "approx": true
+        },
+        "last": null,
+        "diff": null,
+        "funds": [
+          "gld_jpm_ny",
+          "iau_ny"
+        ]
+      },
+      {
+        "id": "comex_ff",
+        "bold": true,
+        "gap": false,
+        "this": {
+          "t": 607.719,
+          "dates": [
+            "2026-11-27",
+            "2026-12-09"
+          ],
+          "approx": true
+        },
+        "last": null,
+        "diff": null
+      },
+      {
+        "id": "shfe",
+        "bold": false,
+        "gap": false,
+        "this": {
+          "t": 119.892,
+          "dates": [
+            "2026-11-27"
+          ],
+          "approx": false
+        },
+        "last": {
+          "t": 116.904,
+          "dates": [
+            "2026-10-30"
+          ],
+          "approx": false
+        },
+        "diff": 2.988
+      },
+      {
+        "id": "sge",
+        "bold": false,
+        "gap": true,
+        "this": null,
+        "last": null,
+        "diff": null
+      },
+      {
+        "id": "phys",
+        "bold": false,
+        "gap": true,
+        "this": null,
+        "last": null,
+        "diff": null
+      }
+    ],
+    "funds": [
+      {
+        "series": "slv_london",
+        "fund": "iShares Silver Trust (SLV)",
+        "vault": "London",
+        "metal": "silver",
+        "date": "2026-12-09",
+        "toz": 430742585.9,
+        "tonnes": 13397.592,
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
+      },
+      {
+        "series": "slv_ny",
+        "fund": "iShares Silver Trust (SLV)",
+        "vault": "New York",
+        "metal": "silver",
+        "date": "2026-12-09",
+        "toz": 67169330.4,
+        "tonnes": 2089.2,
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
+      },
+      {
+        "series": "ssln_london",
+        "fund": "iShares Physical Silver ETC (SSLN)",
+        "vault": "London",
+        "metal": "silver",
+        "date": "2026-12-09",
+        "toz": 57570958.7,
+        "tonnes": 1790.657,
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SSLNBARLIST.pdf"
+      },
+      {
+        "series": "gld_jpm_london",
+        "fund": "SPDR Gold Shares (GLD) — JPMorgan",
+        "vault": "London",
+        "metal": "gold",
+        "date": "2026-12-09",
+        "toz": 30066923.209,
+        "tonnes": 935.186,
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
+      },
+      {
+        "series": "gld_jpm_ny",
+        "fund": "SPDR Gold Shares (GLD) — JPMorgan",
+        "vault": "New York",
+        "metal": "gold",
+        "date": "2026-12-09",
+        "toz": 733901.014,
+        "tonnes": 22.827,
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
+      },
+      {
+        "series": "gld_hsbc_london",
+        "fund": "SPDR Gold Shares (GLD) — HSBC",
+        "vault": "London",
+        "metal": "gold",
+        "date": "2026-12-10",
+        "toz": 2411823.374,
+        "tonnes": 75.016,
+        "url": "https://api.spdrgoldshares.com/api/v1/barlist?underlying=gld"
+      },
+      {
+        "series": "iau_london",
+        "fund": "iShares Gold Trust (IAU)",
+        "vault": "London",
+        "metal": "gold",
+        "date": "2026-12-09",
+        "toz": 12519200.853,
+        "tonnes": 389.391,
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
+      },
+      {
+        "series": "iau_ny",
+        "fund": "iShares Gold Trust (IAU)",
+        "vault": "New York",
+        "metal": "gold",
+        "date": "2026-12-09",
+        "toz": 2273556.575,
+        "tonnes": 70.716,
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
+      },
+      {
+        "series": "sgln_london",
+        "fund": "iShares Physical Gold ETC (SGLN)",
+        "vault": "London",
+        "metal": "gold",
+        "date": "2026-12-09",
+        "toz": 9313365.318,
+        "tonnes": 289.678,
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SGLNBARLIST.pdf"
+      }
+    ]
   }
 }

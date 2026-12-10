@@ -176,6 +176,19 @@
       <p class="note" data-i18n="note_table"></p>
       <details class="explain"><summary data-i18n="exp_table_h"></summary><div data-i18n-html="exp_table_html"></div></details>
     </div>
+    <div class="panel" id="vault-stock">
+      <h3 data-i18n="vs_h">全球倉庫庫存（每月）</h3>
+      <div class="chips" id="vs-metal">
+        <span class="lbl" data-i18n="vs_metal_lbl">金屬</span>
+        <button class="pill" type="button" data-metal="silver" aria-pressed="true" data-i18n="metal_silver">白銀</button>
+        <button class="pill" type="button" data-metal="gold" data-i18n="metal_gold">黃金</button>
+      </div>
+      <div class="table-wrap"><table class="data vault" id="tbl-vault"></table></div>
+      <p class="note" id="vs-note"></p>
+      <ol class="note vs-fn" id="vs-fn"></ol>
+      <details class="explain"><summary data-i18n="vs_funds_h"></summary><div class="table-wrap"><table class="data" id="tbl-vault-funds"></table></div><p class="note" data-i18n="vs_funds_note"></p></details>
+      <details class="explain"><summary data-i18n="exp_vs_h"></summary><div data-i18n-html="exp_vs_html"></div></details>
+    </div>
     <div class="row two">
       <div class="panel">
         <h3 data-i18n="inv_h_dep_au">COMEX 黃金：按金庫拆分</h3>
@@ -375,6 +388,13 @@
       <div id="ch-drv-lease" class="chart"></div>
       <p class="note" data-i18n="note_lease"></p>
       <details class="explain"><summary data-i18n="exp_lease_h"></summary><div data-i18n-html="exp_lease_html"></div></details>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="drv_h_slp">COMEX 白銀期貨價格 vs 白銀租賃利率</h3>
+      <div class="legend" data-legend-for="ch-drv-silver-lease-price"></div>
+      <div id="ch-drv-silver-lease-price" class="chart tall"></div>
+      <p class="note" data-i18n="note_slp"></p>
+      <details class="explain"><summary data-i18n="exp_slp_h"></summary><div data-i18n-html="exp_slp_html"></div></details>
     </div>
   </section>
 

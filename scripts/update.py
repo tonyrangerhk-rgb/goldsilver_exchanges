@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dataset_lib as lib  # noqa: E402
 import lease as lease_mod  # noqa: E402
 import margins as margins_mod  # noqa: E402
+import vaults as vaults_mod  # noqa: E402
 
 HKT = timezone(timedelta(hours=8))
 CACHE = ROOT / "data" / "cache"
@@ -35,6 +36,8 @@ HIST_COMEX = ROOT / "data" / "history" / "comex"
 HIST_SHFE = ROOT / "data" / "history" / "shfe"
 HIST_LEASE = ROOT / "data" / "history" / "lease" / "lease_points.json"
 HIST_MARGINS = ROOT / "data" / "history" / "margins" / "margins.json"
+HIST_VAULT = ROOT / "data" / "history" / "vault"
+HIST_SGE = ROOT / "data" / "history" / "sge"
 DATA_PATH = ROOT / "data.json"
 UA = (
     "Mozilla/5.0 (compatible; GSX-Dashboard/1.0; +https://github.com/) "
@@ -585,6 +588,73 @@ def fetch_comex():
     return results
 
 
+VAULT_SOURCES = [
+    {
+        "name": "ETF custodian bar lists — J.P. Morgan London 'Bullion Weightlist' (SLV, SSLN, GLD, IAU, SGLN) and HSBC (GLD)",
+        "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf",
+        "page": "https://www.ishares.com/us/products/239855/ishares-silver-trust-fund",
+        "series": "Fine troy ounces held per vault (London / New York) on the as-at date printed on page 1; GLD's HSBC account from api.spdrgoldshares.com/api/v1/barlist?underlying=gld",
+        "notes": ("Used for the monthly global vault-stock table. Other files: SSLNBARLIST.pdf, SPDR_GOLD_TRUST_JPM_BARLIST.pdf, BONY_IAU.pdf, "
+                  "SGLNBARLIST.pdf on the same J.P. Morgan host. Bar lists only show the current day, so each day's reading is kept in "
+                  "data/history/vault/snapshots.json and never overwritten; month values are frozen in data/history/vault/monthly.json."),
+    },
+    {
+        "name": "Shanghai Gold Exchange weekly market report (行情周報) — designated-warehouse silver stock",
+        "url": "https://www.sge.com.cn/sjzx/hqzb",
+        "page": "https://www.sge.com.cn/sjzx/hqzb",
+        "series": "上海黃金交易所指定倉庫庫存周報: silver, kilograms, week-end; each report also prints the previous week's stock",
+        "notes": ("Parsed from the PDF attached to each weekly report; kept in data/history/sge/sge_silver_weekly.json. "
+                  "The report has no gold warehouse figure, so SGE gold is left as a gap."),
+    },
+]
+VAULT_GAPS = [
+    {"topic": "Sprott PSLV / PHYS holdings",
+     "detail": ("sprott.com answers automated requests with a Cloudflare challenge (HTTP 403), so the Sprott Physical Silver Trust and "
+                "Sprott Physical Gold Trust holdings are shown as '—' in the vault-stock table. Their metal is held at the Royal Canadian Mint, "
+                "not in LBMA or COMEX vaults.")},
+    {"topic": "MCX vault stocks",
+     "detail": ("mcxindia.com returned HTTP 403 to scripts, and no free downloadable file of MCX accredited-vault silver stocks was found, "
+                "so the MCX row is shown as '—'.")},
+    {"topic": "Other London-vaulted ETFs",
+     "detail": ("Only funds whose custodian publishes a machine-readable bar list or holdings file are counted as 'ETFs (LBMA vaults)': "
+                "SLV (London part) and SSLN for silver; GLD, IAU (London parts) and SGLN for gold. Other London-vaulted products "
+                "(for example abrdn SIVR/SGOL/GLTR, WisdomTree PHAG/PHAU, Invesco, Xtrackers, Amundi) were not reachable as files, "
+                "so the ETF row is a lower bound and the free-float row an upper bound.")},
+]
+
+
+def _vault_sources_and_gaps(data: dict):
+    names = {x.get("name") for x in data.get("sources") or []}
+    for s in VAULT_SOURCES:
+        if s["name"] not in names:
+            data.setdefault("sources", []).append(dict(s, accessed=today_hkt().isoformat()))
+    topics = {g.get("topic") for g in data.get("gaps") or []}
+    for g in VAULT_GAPS:
+        if g["topic"] not in topics:
+            data.setdefault("gaps", []).append(dict(g))
+    for g in data.get("gaps") or []:
+        if g.get("topic") == "SGE inventory and volume" and "weekly report" not in (g.get("detail") or ""):
+            g["detail"] = ("SGE benchmark gold prices are included via the World Gold Council (CNY/gram). SGE silver warehouse stock is "
+                           "now read from the weekly report PDF (行情周報). SGE gold warehouse stock and SGE volume tables are still not "
+                           "available as a parseable file.")
+
+
+def fetch_vaults():
+    """ETF bar lists (point-in-time readings) and SGE weekly silver stock for the
+    monthly global vault-stock table. Failures keep the stored history."""
+    get = lambda url, timeout=TIMEOUT: http_get(url, timeout=timeout)  # noqa: E731
+    try:
+        vaults_mod.fetch_barlists(get, HIST_VAULT, record, log)
+    except Exception as e:
+        record("barlists", "fail", note=str(e))
+        log(f"  bar lists failed: {e}")
+    try:
+        vaults_mod.fetch_sge(get, HIST_SGE, record, log)
+    except Exception as e:
+        record("sge_weekly", "fail", note=str(e))
+        log(f"  SGE weekly failed: {e}")
+
+
 def _write_temp(content: bytes, name: str) -> Path:
     p = CACHE / "tmp" / name
     save_bytes(p, content)
@@ -619,6 +689,7 @@ def pack_slim(prev: dict) -> dict:
         "drivers": deepcopy(prev.get("drivers") or {}),
         "lease": deepcopy(prev.get("lease") or {}),
         "margins": deepcopy(prev.get("margins") or {}),
+        "vault_stock": deepcopy(prev.get("vault_stock") or {}),
     }
 
     # ---- prices / WGC ----
@@ -970,6 +1041,15 @@ def pack_slim(prev: dict) -> dict:
             if status_name not in STATUS or STATUS[status_name]["status"] != "fail":
                 record(status_name, "kept", note=str(e))
 
+    # ---- monthly global vault stock table ----
+    try:
+        vs = vaults_mod.build_payload(data, HIST_VAULT, HIST_SGE, today_hkt(), log)
+        if vs:
+            data["vault_stock"] = vs
+    except Exception as e:
+        log(f"  vault stock table failed, keeping previous: {e}")
+    _vault_sources_and_gaps(data)
+
     # contract units + venues + gaps stay from previous (or defaults)
     data.setdefault("futures", {}).setdefault("contract_units", {
         "comex_gold_toz_per_contract": 100,
@@ -1101,6 +1181,7 @@ def main():
     fetch_lbma("clearing")
     fetch_shfe()
     fetch_comex()
+    fetch_vaults()
 
     # If a fetch failed, but a previous cache file exists, parsers can still run.
     # If both fail, pack_slim keeps previous series.

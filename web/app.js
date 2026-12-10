@@ -153,6 +153,8 @@ const SERIES = {
   real:{c:'--down'}, dollar:{c:'--hk'}, effr:{c:'--comex'}, dgs10:{c:'--down'},
   be:{c:'--lbma',dash:1}, wti:{c:'--shfe'}, cpi:{c:'--sge'},
   lease_silver:{c:'--silver'}, lease_gold:{c:'--gold'},
+  // silver lease (bars, left) + COMEX silver futures (line, right)
+  slp_lease:{c:'--comex',bar:1}, slp_price:{c:'--shfe'},
   margin_au:{c:'--gold'}, margin_ag:{c:'--silver'}, margin_usd_au:{c:'--gold'}, margin_usd_ag:{c:'--silver'}
 };
 function resolveSeries(s){
@@ -162,6 +164,7 @@ function resolveSeries(s){
     name: t(d.l || ('leg_'+s.id)),
     color: cssVar(d.c),
     dashed: !!d.dash,
+    bar: !!d.bar,
     width: d.w
   });
 }
@@ -173,7 +176,7 @@ function swatch(color, o={}){
 function fillLegend(host, items, o={}){
   const el = host && host.id ? document.querySelector('[data-legend-for="'+host.id+'"]') : null;
   if(!el) return;
-  el.innerHTML = items.map(s=>`<span class="lg">${swatch(s.color,{dashed:s.dashed,width:s.width,bar:o.bar})}<span>${s.name}</span></span>`).join('');
+  el.innerHTML = items.map(s=>`<span class="lg">${swatch(s.color,{dashed:s.dashed,width:s.width,bar:s.bar||o.bar})}<span>${s.name}</span></span>`).join('');
 }
 
 function lineChart(host, series, opt={}){
@@ -312,6 +315,155 @@ function lineChart(host, series, opt={}){
     if(left+tw>W-4) left=x(bestT)-tw-10;
     if(left<4) left=4;
     tip.style.left=left+'px'; tip.style.top=top+'px';
+  });
+  ov.addEventListener('pointerleave', ()=>{ cl.setAttribute('visibility','hidden'); tip.style.display='none'; });
+}
+
+/* ---------- dual-axis bars (left) + line (right) ----------
+   Used by "COMEX silver futures price vs silver lease rate".
+   bars: one series [{id,data:[[date,v]...],fmt}] on the left axis (bars grow from zero);
+   line: one series [{id,data,fmt,axis:'R'}] on the right axis. Style comes from SERIES[id]. */
+function barLineChart(host, bars, line, opt={}){
+  bars = bars.map(resolveSeries);
+  line = line.map(s=>resolveSeries(Object.assign({axis:'R'}, s)));
+  const series=[...bars, ...line];
+  const W = host.clientWidth || 640;
+  const H = host.clientHeight || 280;
+  const m={l: opt.leftPad || 62, r: line.length ? 62 : 18, t: 18, b: 32};
+  const pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const all=[];
+  series.forEach(s=>s.data.forEach(p=>{ if(p[1]!=null && Number.isFinite(parseD(p[0]))) all.push(p); }));
+  if(!all.length){ host.innerHTML='<p class="note">'+t('no_data')+'</p>'; fillLegend(host,[]); return; }
+  let t0=opt.t0, t1=opt.t1;
+  const times=all.map(p=>parseD(p[0]));
+  const dataMin=Math.min(...times), dataMax=Math.max(...times);
+  if(t1==null) t1=dataMax;
+  if(opt.span!=null) t0 = t1 - opt.span;
+  else if(t0==null) t0=dataMin;
+  if(t1<t0){ const tmp=t0; t0=t1; t1=tmp; }
+  if(t1===t0) t1=t0+86400000;
+  const inWin=p=>{ const tm=parseD(p[0]); return Number.isFinite(tm) && tm>=t0 && tm<=t1 && p[1]!=null; };
+  if(!all.some(inWin)){ host.innerHTML='<p class="note">'+t('no_data_in_window')+'</p>'; return; }
+  // pad the time axis by half a typical bar spacing so the first/last bars are not clipped
+  const barTimes=[...new Set([].concat(...bars.map(s=>s.data.filter(inWin).map(p=>parseD(p[0])))))].sort((a,b)=>a-b);
+  let step=86400000;
+  if(barTimes.length>1){
+    const gaps=[]; for(let i=1;i<barTimes.length;i++) gaps.push(barTimes[i]-barTimes[i-1]);
+    gaps.sort((a,b)=>a-b); step=gaps[Math.floor(gaps.length/2)] || 86400000;
+  }
+  const tt0=t0-step/2, tt1=t1+step/2;
+  const x=tm=> m.l + ((tm-tt0)/(tt1-tt0))*pw;
+  const bw=Math.max(1, Math.min(18, step/(tt1-tt0)*pw*0.72));
+  // smallest tick step (<= target ticks) from the nice-number ladder; optionally force a tick on zero
+  function niceDomain(lo, hi, target, zeroTick){
+    if(lo===hi){ lo-=1; hi+=1; }
+    const cands=[];
+    for(let e=-3;e<=6;e++) [1,2,2.5,5].forEach(b=>cands.push(+(b*Math.pow(10,e)).toFixed(10)));
+    let best=null;
+    cands.forEach(step=>{
+      const L=Math.floor(lo/step+1e-9)*step, H=Math.ceil(hi/step-1e-9)*step;
+      const n=Math.round((H-L)/step)+1;
+      if(n>target+1 || n<3) return;
+      if(best==null || step<best.step) best={step,lo:+L.toFixed(10),hi:+H.toFixed(10)};
+    });
+    if(!best){ const r=yTicks(lo,hi,5); best={step:r.step,lo:r.lo,hi:r.hi}; }
+    const ticks=[];
+    for(let v=best.lo; v<=best.hi+best.step/2; v+=best.step) ticks.push(+v.toFixed(10));
+    return {lo:best.lo, hi:best.hi, ticks, step:best.step};
+  }
+  function domain(list, includeZero, target){
+    const vals=[];
+    list.forEach(s=>s.data.forEach(p=>{ if(inWin(p)) vals.push(p[1]); }));
+    if(!vals.length) return yTicks(0,1);
+    let lo=Math.min(...vals), hi=Math.max(...vals);
+    if(includeZero){ lo=Math.min(lo,0); hi=Math.max(hi,0); }
+    const pad=(hi-lo)*0.06 || Math.abs(hi)*0.06 || 1;
+    return niceDomain(lo-pad, hi+pad, target||5);
+  }
+  const yL=domain(bars.length?bars:series, true, 5);
+  const yR=line.length?domain(line, false, 8):null;
+  const y=(v,axis)=>{ const d=axis==='R'&&yR?yR:yL; return m.t + ph*(1-(v-d.lo)/(d.hi-d.lo)); };
+  const ink=cssVar('--muted');
+  const lineC=cssVar('--line');
+  let g='';
+  yL.ticks.forEach(v=>{
+    const yy=y(v,'L');
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}" stroke="${lineC}" stroke-width="1"/>`;
+    g+=`<text x="${m.l-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="${ink}">${opt.fmtL?opt.fmtL(v):fmtN(v)}</text>`;
+  });
+  if(yR){
+    yR.ticks.forEach(v=>{
+      const yy=y(v,'R');
+      g+=`<text x="${W-m.r+8}" y="${yy+4}" text-anchor="start" font-size="11" fill="${ink}">${opt.fmtR?opt.fmtR(v):fmtN(v)}</text>`;
+    });
+  }
+  const nXt = W<480 ? 2 : W<680 ? 3 : 5;
+  for(let i=0;i<=nXt;i++){
+    const tm=tt0+(tt1-tt0)*i/nXt;
+    const ds=new Date(tm).toISOString().slice(0,10);
+    g+=`<text x="${x(tm)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${ink}">${fmtD(ds)}</text>`;
+  }
+  if(opt.yLabelL) g+=`<text x="${m.l}" y="11" text-anchor="start" font-size="10" fill="${ink}">${opt.yLabelL}</text>`;
+  if(opt.yLabelR) g+=`<text x="${W-m.r}" y="11" text-anchor="end" font-size="10" fill="${ink}">${opt.yLabelR}</text>`;
+  // bars from the zero baseline
+  const y0=y(0,'L');
+  bars.forEach(s=>{
+    s.data.filter(inWin).forEach(p=>{
+      const tm=parseD(p[0]);
+      const yv=y(p[1],'L');
+      const top=Math.min(y0,yv), h=Math.abs(yv-y0);
+      g+=`<rect x="${(x(tm)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h,0.5).toFixed(1)}" fill="${s.color}" opacity="0.8"/>`;
+    });
+  });
+  if(yL.lo<0 && yL.hi>0){
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y0}" y2="${y0}" stroke="${ink}" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>`;
+  }
+  // right-axis line(s)
+  const paths=[];
+  line.forEach(s=>{
+    const ps=s.data.filter(inWin).map(p=>({t:parseD(p[0]), d:p[0], v:p[1]})).sort((a,b)=>a.t-b.t);
+    if(!ps.length) return;
+    let d='';
+    ps.forEach((p,i)=>{ d+=(i?'L':'M')+x(p.t).toFixed(1)+','+y(p.v,'R').toFixed(1)+' '; });
+    if(ps.length>1) g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width||2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    else g+=`<circle cx="${x(ps[0].t).toFixed(1)}" cy="${y(ps[0].v,'R').toFixed(1)}" r="3.2" fill="${s.color}"/>`;
+    paths.push({s,pts:ps});
+  });
+  const barPts=[];
+  bars.forEach(s=>barPts.push({s, pts:s.data.filter(inWin).map(p=>({t:parseD(p[0]), d:p[0], v:p[1]}))}));
+  g+=`<line class="cl" x1="0" x2="0" y1="${m.t}" y2="${m.t+ph}" stroke="${ink}" stroke-dasharray="4 3" visibility="hidden"/>`;
+  g+=`<rect class="ov" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  host.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${g}</svg>`;
+  fillLegend(host, series);
+  const tip=attachTip(host);
+  const cl=host.querySelector('.cl');
+  const ov=host.querySelector('.ov');
+  const anchors=[...barPts, ...paths];
+  ov.addEventListener('pointermove', ev=>{
+    const r=host.getBoundingClientRect();
+    const tm=tt0+((ev.clientX-r.left-m.l)/pw)*(tt1-tt0);
+    let bestT=null, bestD=Infinity, bestIso=null;
+    anchors.forEach(P=>P.pts.forEach(p=>{
+      const dd=Math.abs(p.t-tm);
+      if(dd<bestD){ bestD=dd; bestT=p.t; bestIso=p.d; }
+    }));
+    if(bestT==null) return;
+    cl.setAttribute('x1', x(bestT)); cl.setAttribute('x2', x(bestT)); cl.setAttribute('visibility','visible');
+    let html=`<strong>${fmtD(bestIso)}</strong>`;
+    anchors.forEach(P=>{
+      let q=null, bd=Infinity;
+      P.pts.forEach(p=>{ const dd=Math.abs(p.t-bestT); if(dd<bd){bd=dd;q=p;} });
+      if(q && bd<=3*86400000){
+        const fmt=P.s.fmt || (v=>fmtN(v));
+        html+=`<div>${swatch(P.s.color,{bar:P.s.bar,small:true})}<span>${P.s.name}: ${fmt(q.v)}</span></div>`;
+      }
+    });
+    tip.innerHTML=html; tip.style.display='block';
+    const tw=tip.offsetWidth;
+    let left=x(bestT)+10;
+    if(left+tw>W-4) left=x(bestT)-tw-10;
+    if(left<4) left=4;
+    tip.style.left=left+'px'; tip.style.top=(m.t+8)+'px';
   });
   ov.addEventListener('pointerleave', ()=>{ cl.setAttribute('visibility','hidden'); tip.style.display='none'; });
 }
@@ -565,6 +717,52 @@ function renderInventoryCharts(){
 }
 
 
+/* ---------- monthly global vault stock (pmbug-style) ---------- */
+const VS_FN = {
+  silver:{lbma:[1], etf_london:[2], lbma_ff:[3], comex:[4], etf_ny:[2], comex_ff:[5], shfe:[6], sge:[6], china:[6], pslv:[7], mcx:[8]},
+  gold:{lbma:[1], etf_london:[2], lbma_ff:[3], comex:[4], etf_ny:[2], comex_ff:[5], shfe:[6], sge:[7], phys:[8]}
+};
+const VS_SUB = {etf_london:1, etf_ny:1, sge:0};
+function renderVaultStock(){
+  const tb=$('#tbl-vault'); if(!tb) return;
+  const V=DATA.vault_stock;
+  const metal=$('#vs-metal [aria-pressed="true"]')?.dataset.metal || 'silver';
+  if(!V||!V[metal]||!V.months){ tb.innerHTML='<tbody><tr><td>'+t('no_data')+'</td></tr></tbody>'; return; }
+  // always metric tonnes, like the reference table (the page unit switch does not apply here)
+  const conv=x=>x;
+  const dec=1;
+  const fmtV=x=>x==null?'—':fmtN(conv(x),dec);
+  const dateLine=c=>{
+    if(!c||!c.dates||!c.dates.length) return '';
+    const ds=c.dates.map(d=>new Date(d+'T00:00:00Z').toLocaleDateString(dateLocale(),{day:'numeric',month:'short',timeZone:'UTC'})).join(' / ');
+    return '<span class="d">'+(c.approx?t('vs_approx_asof',{d:ds}):t('vs_asof',{d:ds}))+'</span>';
+  };
+  const cell=c=>c?`<td class="n">${c.approx?'≈ ':''}${fmtV(c.t)}${dateLine(c)}</td>`:'<td class="n na">—</td>';
+  const head='<thead><tr><th>'+t('vs_th_market')+'</th><th class="n">'+fmtD(V.months.this)+'</th><th class="n">'+fmtD(V.months.last)+'</th><th class="n">'+t('vs_th_diff')+'</th></tr></thead>';
+  const body=V[metal].map(r=>{
+    const fn=(VS_FN[metal][r.id]||[]).map(n=>n).join(',');
+    const lbl=t('vs_'+metal+'_'+r.id)+(fn?`<sup>${fn}</sup>`:'');
+    let diff='<td class="n na">—</td>';
+    if(r.diff!=null){
+      const cls=r.diff>0?'up':(r.diff<0?'down':'');
+      const dv=conv(r.diff);
+      diff=`<td class="n ${cls}">${dv>0?'+':''}${fmtN(dv,dec)}</td>`;
+    }
+    const cls=[r.bold?'ff':'', VS_SUB[r.id]?'sub':''].filter(Boolean).join(' ');
+    const gapCells=r.gap?`<td class="n na" colspan="3">${t('vs_gap')}</td>`:cell(r.this)+cell(r.last)+diff;
+    return `<tr class="${cls}"><td>${lbl}</td>${gapCells}</tr>`;
+  }).join('');
+  tb.innerHTML=head+'<tbody>'+body+'</tbody>';
+  $('#vs-note').innerHTML=t('vs_note');
+  $('#vs-fn').innerHTML=t('vs_fn_'+metal+'_html');
+  const ft=$('#tbl-vault-funds');
+  if(ft){
+    const F=(V.funds||[]).filter(f=>f.metal===metal);
+    ft.innerHTML='<thead><tr><th>'+t('vs_f_fund')+'</th><th>'+t('vs_f_vault')+'</th><th>'+t('th_asof')+'</th><th class="n">'+t('vs_th_t')+'</th></tr></thead><tbody>'+
+      F.map(f=>`<tr><td><a href="${f.url}" target="_blank" rel="noopener">${f.fund}</a></td><td>${t('vs_vault_'+(f.vault==='London'?'ldn':'ny'))}</td><td class="asof">${fmtD(f.date)}</td><td class="n">${fmtN(f.tonnes,1)}</td></tr>`).join('')+'</tbody>';
+  }
+}
+
 function renderFutures(){
   const sec=$('#futures');
   const win=chipWindow(sec);
@@ -682,6 +880,7 @@ function renderDrivers(){
     {id:'wti', data:DATA.drivers.wti, axis:'R', fmt:v=>fmtUSD(v,2)}
   ], {fmtL:v=>fmtUSD(v,0), fmtR:v=>fmtUSD(v,0), yLabelL:t('y_metals'), yLabelR:t('y_wti'), ...win});
   renderLease(win);
+  renderSilverLeasePrice(win);
   lineChart($('#ch-drv-cpi'), [
     {id:'cpi', data:DATA.drivers.cpi_yoy, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})},
     {id:'be', data:DATA.drivers.breakeven10, fmt:v=>t('fmt_pct',{n:fmtN(v,2)})}
@@ -706,6 +905,21 @@ function renderLease(win){
     {id:'lease_gold', data:L.gold||[], fmt:leaseFmt}
   ];
   lineChart(host, lines, {fmtL:v=>fmtN(v,1)+'%', yLabelL:t('y_lease'), includeZero:true, t0, t1:dataMax});
+}
+
+function renderSilverLeasePrice(win){
+  const host=$('#ch-drv-silver-lease-price'); if(!host) return;
+  const S=(DATA.lease&&DATA.lease.series&&DATA.lease.series.silver)||[];
+  if(!S.length){ host.innerHTML='<p class="note">'+t('no_data')+'</p>'; fillLegend(host,[]); return; }
+  const times=S.map(p=>parseD(p[0])).filter(Number.isFinite);
+  const dataMin=Math.min(...times), dataMax=Math.max(...times);
+  // lease history starts mid-2026: never pad the axis back to 3y/5y/10y
+  const t0 = win && win.span!=null ? Math.max(dataMin, dataMax-win.span) : dataMin;
+  const price=(DATA.prices&&DATA.prices.sif||[]).map(r=>[r[0], r[1]]);
+  barLineChart(host,
+    [{id:'slp_lease', data:S, fmt:leaseFmt}],
+    [{id:'slp_price', data:price, fmt:v=>fmtUSD(v,2)}],
+    {fmtL:v=>fmtN(v,1)+'%', fmtR:v=>fmtUSD(v,1), yLabelL:t('y_lease'), yLabelR:t('y_sif_usd_oz'), t0, t1:dataMax});
 }
 
 
@@ -789,6 +1003,7 @@ function renderSources(){
 function renderAll(){
   renderKpis();
   renderInventoryCharts();
+  renderVaultStock();
   renderFutures();
   renderPrices();
   renderPositioning();
@@ -823,6 +1038,10 @@ function init(){
   bindRanges($('#positioning'), renderPositioning);
   bindRanges($('#margins'), renderMargins);
   bindRanges($('#drivers'), renderDrivers);
+  $all('#vs-metal button').forEach(b=>b.addEventListener('click',()=>{
+    $all('#vs-metal button').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+    renderVaultStock();
+  }));
   $all('#pos-metal button').forEach(b=>b.addEventListener('click',()=>{
     $all('#pos-metal button').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
     renderPositioning();
