@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-12-10 23:56 HKT",
-    "compiled_at_iso": "2026-12-10T23:56:07+08:00",
+    "compiled_at_hkt": "2026-12-12 01:01 HKT",
+    "compiled_at_iso": "2026-12-12T01:01:59+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -10,74 +10,74 @@
       "toz_per_tonne": 32150.746569,
       "grams_per_toz": 31.103477
     },
-    "anchor_date": "2026-12-10",
-    "as_of_hkt": "2026-12-10 (Asia/Hong_Kong)"
+    "anchor_date": "2026-12-11",
+    "as_of_hkt": "2026-12-11 (Asia/Hong_Kong)"
   },
   "kpis": {
     "lbma_gold_pm_usd": {
-      "date": "2026-12-09",
-      "value": 3791.4
+      "date": "2026-12-10",
+      "value": 3743.25
     },
     "lbma_gold_am_usd": {
-      "date": "2026-12-09",
-      "value": 3773.35
+      "date": "2026-12-10",
+      "value": 3769.6
     },
     "comex_gold_fut_usd": {
-      "date": "2026-12-10",
-      "value": 3768.10009765625,
+      "date": "2026-12-11",
+      "value": 3729.699951171875,
       "info": {
         "symbol": "GC=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Gold Feb 27",
         "currency": "USD",
-        "regularMarketPrice": 3768.1,
-        "regularMarketTimeUtc": "2026-12-10T15:43:41+00:00",
-        "regularMarketTimeHkt": "2026-12-10 23:43 HKT"
+        "regularMarketPrice": 3729.7,
+        "regularMarketTimeUtc": "2026-12-11T16:49:42+00:00",
+        "regularMarketTimeHkt": "2026-12-12 00:49 HKT"
       }
     },
     "comex_silver_fut_usd": {
-      "date": "2026-12-10",
-      "value": 44.59000015258789,
+      "date": "2026-12-11",
+      "value": 43.31999969482422,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Silver Mar 27",
         "currency": "USD",
-        "regularMarketPrice": 44.59,
-        "regularMarketTimeUtc": "2026-12-10T15:43:41+00:00",
-        "regularMarketTimeHkt": "2026-12-10 23:43 HKT"
+        "regularMarketPrice": 43.32,
+        "regularMarketTimeUtc": "2026-12-11T16:49:42+00:00",
+        "regularMarketTimeHkt": "2026-12-12 00:49 HKT"
       }
     },
     "au_ag_ratio_comex": {
-      "value": 84.50549640640804,
+      "value": 86.09649070744318,
       "basis": "COMEX GC=F ÷ SI=F",
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "sge_gold_pm_cny_per_g": {
-      "date": "2026-12-09",
-      "value": 806.13
+      "date": "2026-12-10",
+      "value": 811.49
     },
     "sge_gold_pm_usd_per_toz": {
-      "value": 3759.080936235439,
-      "note": "SGE PM 806.13 CNY/g on 2026-12-09 converted with H.10 CNY per USD 6.6701 on 2026-12-04."
+      "value": 3784.0752595061545,
+      "note": "SGE PM 811.49 CNY/g on 2026-12-10 converted with H.10 CNY per USD 6.6701 on 2026-12-04."
     },
     "effr": {
-      "date": "2026-12-09",
-      "value": 3.89
+      "date": "2026-12-10",
+      "value": 4.14
     },
     "real_10y": {
-      "date": "2026-12-09",
-      "value": 2.81
+      "date": "2026-12-10",
+      "value": 2.8
     },
     "nom_10y": {
-      "date": "2026-12-09",
-      "value": 4.92
+      "date": "2026-12-10",
+      "value": 4.93
     },
     "breakeven_10y": {
-      "date": "2026-12-09",
-      "value": 2.11
+      "date": "2026-12-10",
+      "value": 2.13
     },
     "wti": {
       "date": "2026-12-08",
@@ -92,13 +92,13 @@
       "value": 3.7325072370586687
     },
     "lease_silver": {
-      "date": "2026-12-10",
-      "value": -1.499,
+      "date": "2026-12-11",
+      "value": -1.636,
       "pair": "SIH27/SIK27"
     },
     "lease_gold": {
-      "date": "2026-12-10",
-      "value": -1.195,
+      "date": "2026-12-11",
+      "value": -0.853,
       "pair": "GCG27/GCJ27"
     }
   },
@@ -996,65 +996,65 @@
       ]
     },
     "shfe": {
-      "as_of": "2026-12-04",
+      "as_of": "2026-12-11",
       "latest": {
-        "week": "2026-12-04",
-        "file": "weeklystock_20261204_EN.html",
-        "gold_kg": 119892.0,
-        "silver_kg": 1298000.0,
+        "week": "2026-12-11",
+        "file": "weeklystock_20261211_EN.html",
+        "gold_kg": 119889.0,
+        "silver_kg": 1263297.0,
         "silver_warehouses": [
           {
             "name": "Shanghai CMST Wusong",
-            "prev_kg": 135431.0,
-            "this_kg": 131398.0,
-            "chg_kg": -4033.0
+            "prev_kg": 131398.0,
+            "this_kg": 129870.0,
+            "chg_kg": -1528.0
           },
           {
             "name": "Sinotrans Eastern Hongqiao",
-            "prev_kg": 173306.0,
-            "this_kg": 172966.0,
-            "chg_kg": -340.0
+            "prev_kg": 172966.0,
+            "this_kg": 166271.0,
+            "chg_kg": -6695.0
           },
           {
             "name": "CAC",
-            "prev_kg": 673538.0,
-            "this_kg": 758833.0,
-            "chg_kg": 85295.0
+            "prev_kg": 758833.0,
+            "this_kg": 729013.0,
+            "chg_kg": -29820.0
           },
           {
             "name": "Guangdong Shengzhen Vpower",
-            "prev_kg": 229776.0,
-            "this_kg": 234803.0,
-            "chg_kg": 5027.0
+            "prev_kg": 234803.0,
+            "this_kg": 238143.0,
+            "chg_kg": 3340.0
           }
         ],
         "gold_prev_kg": 119892.0,
-        "gold_chg_kg": 0.0
+        "gold_chg_kg": -3.0
       },
       "warehouses": [
         {
           "name": "Shanghai CMST Wusong",
-          "prev_kg": 135431.0,
-          "this_kg": 131398.0,
-          "chg_kg": -4033.0
+          "prev_kg": 131398.0,
+          "this_kg": 129870.0,
+          "chg_kg": -1528.0
         },
         {
           "name": "Sinotrans Eastern Hongqiao",
-          "prev_kg": 173306.0,
-          "this_kg": 172966.0,
-          "chg_kg": -340.0
+          "prev_kg": 172966.0,
+          "this_kg": 166271.0,
+          "chg_kg": -6695.0
         },
         {
           "name": "CAC",
-          "prev_kg": 673538.0,
-          "this_kg": 758833.0,
-          "chg_kg": 85295.0
+          "prev_kg": 758833.0,
+          "this_kg": 729013.0,
+          "chg_kg": -29820.0
         },
         {
           "name": "Guangdong Shengzhen Vpower",
-          "prev_kg": 229776.0,
-          "this_kg": 234803.0,
-          "chg_kg": 5027.0
+          "prev_kg": 234803.0,
+          "this_kg": 238143.0,
+          "chg_kg": 3340.0
         }
       ],
       "series": [
@@ -1272,6 +1272,11 @@
           "2026-12-04",
           119892.0,
           1298000.0
+        ],
+        [
+          "2026-12-11",
+          119889.0,
+          1263297.0
         ]
       ]
     },
@@ -5453,12 +5458,12 @@
         3782.95
       ],
       [
-        "2026-12-08",
-        3787.35
-      ],
-      [
         "2026-12-09",
         3791.4
+      ],
+      [
+        "2026-12-10",
+        3743.25
       ]
     ],
     "lbma_am": [
@@ -6983,12 +6988,12 @@
         3771.9
       ],
       [
-        "2026-12-08",
-        3782.5
-      ],
-      [
         "2026-12-09",
         3773.35
+      ],
+      [
+        "2026-12-10",
+        3769.6
       ]
     ],
     "sge_pm": [
@@ -8457,12 +8462,12 @@
         807.71
       ],
       [
-        "2026-12-08",
-        812.45
-      ],
-      [
         "2026-12-09",
         806.13
+      ],
+      [
+        "2026-12-10",
+        811.49
       ]
     ],
     "sge_am": [
@@ -9931,12 +9936,12 @@
         808.71
       ],
       [
-        "2026-12-08",
-        812.47
-      ],
-      [
         "2026-12-09",
         805.13
+      ],
+      [
+        "2026-12-10",
+        807.39
       ]
     ],
     "gcf": [
@@ -22508,12 +22513,17 @@
       [
         "2026-12-09",
         3801.8,
-        94572
+        208138
       ],
       [
         "2026-12-10",
-        3768.1001,
-        118701
+        3745.8,
+        208138
+      ],
+      [
+        "2026-12-11",
+        3729.7,
+        103587
       ]
     ],
     "sif": [
@@ -35080,12 +35090,17 @@
       [
         "2026-12-09",
         45.467,
-        569
+        123
       ],
       [
         "2026-12-10",
-        44.59,
-        49620
+        43.903,
+        123
+      ],
+      [
+        "2026-12-11",
+        43.32,
+        41707
       ]
     ],
     "clearing_implied": [
@@ -80101,6 +80116,10 @@
       [
         "2026-12-09",
         3.89
+      ],
+      [
+        "2026-12-10",
+        4.14
       ]
     ],
     "dgs10": [
@@ -87043,6 +87062,10 @@
       [
         "2026-12-09",
         4.92
+      ],
+      [
+        "2026-12-10",
+        4.93
       ]
     ],
     "dfii10": [
@@ -93985,6 +94008,10 @@
       [
         "2026-12-09",
         2.81
+      ],
+      [
+        "2026-12-10",
+        2.8
       ]
     ],
     "breakeven10": [
@@ -100927,6 +100954,10 @@
       [
         "2026-12-09",
         2.11
+      ],
+      [
+        "2026-12-10",
+        2.13
       ]
     ],
     "wti": [
@@ -128998,7 +129029,11 @@
         ],
         [
           "2026-12-10",
-          -1.499
+          -1.371
+        ],
+        [
+          "2026-12-11",
+          -1.636
         ]
       ],
       "gold": [
@@ -129504,7 +129539,11 @@
         ],
         [
           "2026-12-10",
-          -1.195
+          -0.719
+        ],
+        [
+          "2026-12-11",
+          -0.853
         ]
       ]
     },
@@ -130152,9 +130191,9 @@
         "fund": "iShares Silver Trust (SLV)",
         "vault": "London",
         "metal": "silver",
-        "date": "2026-12-09",
-        "toz": 430742585.9,
-        "tonnes": 13397.592,
+        "date": "2026-12-10",
+        "toz": 429253452.5,
+        "tonnes": 13351.275,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
       },
       {
@@ -130162,7 +130201,7 @@
         "fund": "iShares Silver Trust (SLV)",
         "vault": "New York",
         "metal": "silver",
-        "date": "2026-12-09",
+        "date": "2026-12-10",
         "toz": 67169330.4,
         "tonnes": 2089.2,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
@@ -130172,9 +130211,9 @@
         "fund": "iShares Physical Silver ETC (SSLN)",
         "vault": "London",
         "metal": "silver",
-        "date": "2026-12-09",
-        "toz": 57570958.7,
-        "tonnes": 1790.657,
+        "date": "2026-12-10",
+        "toz": 57597861.9,
+        "tonnes": 1791.494,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SSLNBARLIST.pdf"
       },
       {
@@ -130182,9 +130221,9 @@
         "fund": "SPDR Gold Shares (GLD) — JPMorgan",
         "vault": "London",
         "metal": "gold",
-        "date": "2026-12-09",
-        "toz": 30066923.209,
-        "tonnes": 935.186,
+        "date": "2026-12-10",
+        "toz": 30112929.143,
+        "tonnes": 936.617,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
       },
       {
@@ -130192,7 +130231,7 @@
         "fund": "SPDR Gold Shares (GLD) — JPMorgan",
         "vault": "New York",
         "metal": "gold",
-        "date": "2026-12-09",
+        "date": "2026-12-10",
         "toz": 733901.014,
         "tonnes": 22.827,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
@@ -130202,7 +130241,7 @@
         "fund": "SPDR Gold Shares (GLD) — HSBC",
         "vault": "London",
         "metal": "gold",
-        "date": "2026-12-10",
+        "date": "2026-12-11",
         "toz": 2411823.374,
         "tonnes": 75.016,
         "url": "https://api.spdrgoldshares.com/api/v1/barlist?underlying=gld"
@@ -130212,7 +130251,7 @@
         "fund": "iShares Gold Trust (IAU)",
         "vault": "London",
         "metal": "gold",
-        "date": "2026-12-09",
+        "date": "2026-12-10",
         "toz": 12519200.853,
         "tonnes": 389.391,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
@@ -130222,7 +130261,7 @@
         "fund": "iShares Gold Trust (IAU)",
         "vault": "New York",
         "metal": "gold",
-        "date": "2026-12-09",
+        "date": "2026-12-10",
         "toz": 2273556.575,
         "tonnes": 70.716,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
@@ -130232,9 +130271,9 @@
         "fund": "iShares Physical Gold ETC (SGLN)",
         "vault": "London",
         "metal": "gold",
-        "date": "2026-12-09",
-        "toz": 9313365.318,
-        "tonnes": 289.678,
+        "date": "2026-12-10",
+        "toz": 9316666.337,
+        "tonnes": 289.781,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SGLNBARLIST.pdf"
       }
     ]
@@ -130242,43 +130281,43 @@
   "fetch_status": {
     "wgc": {
       "status": "ok",
-      "as_of": "2026-12-09",
+      "as_of": "2026-12-10",
       "note": null,
       "url": "https://fsapi.gold.org/api/goldprice/v13/chart/main?period=10y"
     },
     "yahoo_gcf": {
       "status": "ok",
-      "as_of": "2026-12-10",
+      "as_of": "2026-12-11",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1d&range=10y"
     },
     "yahoo_sif": {
       "status": "ok",
-      "as_of": "2026-12-10",
+      "as_of": "2026-12-11",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SI=F?interval=1d&range=10y"
     },
     "treasury_nominal": {
       "status": "ok",
-      "as_of": "2026-12-09",
+      "as_of": "2026-12-10",
       "note": null,
       "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv"
     },
     "treasury_real": {
       "status": "ok",
-      "as_of": "2026-12-09",
+      "as_of": "2026-12-10",
       "note": null,
       "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2026&page&_format=csv"
     },
     "effr": {
       "status": "ok",
-      "as_of": "2026-12-09",
+      "as_of": "2026-12-10",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-10"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-12"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
-      "as_of": "2026-12-10",
+      "as_of": "2026-12-11",
       "note": "11 silver + 14 gold contract months",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SIZ26.CMX (and other listed gold/silver contract months)"
     },
@@ -130332,56 +130371,56 @@
     },
     "shfe": {
       "status": "ok",
-      "as_of": "2026-12-04",
-      "note": "no new weeks; history reused",
+      "as_of": "2026-12-11",
+      "note": "1 new week file(s)",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20261106.xls": {
+    "Gold_Stocks_20261127.xls": {
       "status": "ok",
-      "as_of": "2026-12-09",
-      "note": "Internet Archive fallback; 1 new file(s), history reused",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "Silver_stocks_20260904.xls": {
+    "Silver_stocks_20260902.xls": {
       "status": "ok",
-      "as_of": "2026-12-09",
-      "note": "Internet Archive fallback; 1 new file(s), history reused",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Silver_stocks.xls"
     },
     "barlist_slv": {
       "status": "ok",
-      "as_of": "2026-12-09",
-      "note": "reading already stored",
+      "as_of": "2026-12-10",
+      "note": "2 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
     },
     "barlist_ssln": {
       "status": "ok",
-      "as_of": "2026-12-09",
-      "note": "reading already stored",
+      "as_of": "2026-12-10",
+      "note": "1 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SSLNBARLIST.pdf"
     },
     "barlist_gld_jpm": {
       "status": "ok",
-      "as_of": "2026-12-09",
-      "note": "reading already stored",
+      "as_of": "2026-12-10",
+      "note": "2 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
     },
     "barlist_iau": {
       "status": "ok",
-      "as_of": "2026-12-09",
-      "note": "reading already stored",
+      "as_of": "2026-12-10",
+      "note": "2 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
     },
     "barlist_sgln": {
       "status": "ok",
-      "as_of": "2026-12-09",
-      "note": "reading already stored",
+      "as_of": "2026-12-10",
+      "note": "1 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SGLNBARLIST.pdf"
     },
     "barlist_gld_hsbc": {
       "status": "ok",
-      "as_of": "2026-12-10",
-      "note": "reading already stored",
+      "as_of": "2026-12-11",
+      "note": "new reading",
       "url": "https://api.spdrgoldshares.com/api/v1/barlist?underlying=gld"
     },
     "sge_weekly": {
