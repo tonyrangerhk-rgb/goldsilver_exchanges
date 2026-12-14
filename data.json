@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-12-13 22:56 HKT",
-    "compiled_at_iso": "2026-12-13T22:56:45+08:00",
+    "compiled_at_hkt": "2026-12-15 00:16 HKT",
+    "compiled_at_iso": "2026-12-15T00:16:53+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -10,8 +10,8 @@
       "toz_per_tonne": 32150.746569,
       "grams_per_toz": 31.103477
     },
-    "anchor_date": "2026-12-11",
-    "as_of_hkt": "2026-12-11 (Asia/Hong_Kong)"
+    "anchor_date": "2026-12-14",
+    "as_of_hkt": "2026-12-14 (Asia/Hong_Kong)"
   },
   "kpis": {
     "lbma_gold_pm_usd": {
@@ -23,37 +23,37 @@
       "value": 3721.75
     },
     "comex_gold_fut_usd": {
-      "date": "2026-12-11",
-      "value": 3743.699951171875,
+      "date": "2026-12-14",
+      "value": 3697.60009765625,
       "info": {
         "symbol": "GC=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Gold Feb 27",
         "currency": "USD",
-        "regularMarketPrice": 3743.7,
-        "regularMarketTimeUtc": "2026-12-11T21:59:55+00:00",
-        "regularMarketTimeHkt": "2026-12-12 05:59 HKT"
+        "regularMarketPrice": 3697.6,
+        "regularMarketTimeUtc": "2026-12-14T16:04:36+00:00",
+        "regularMarketTimeHkt": "2026-12-15 00:04 HKT"
       }
     },
     "comex_silver_fut_usd": {
-      "date": "2026-12-11",
-      "value": 43.68199920654297,
+      "date": "2026-12-14",
+      "value": 42.439998626708984,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Silver Mar 27",
         "currency": "USD",
-        "regularMarketPrice": 43.682,
-        "regularMarketTimeUtc": "2026-12-11T21:59:59+00:00",
-        "regularMarketTimeHkt": "2026-12-12 05:59 HKT"
+        "regularMarketPrice": 42.44,
+        "regularMarketTimeUtc": "2026-12-14T16:04:36+00:00",
+        "regularMarketTimeHkt": "2026-12-15 00:04 HKT"
       }
     },
     "au_ag_ratio_comex": {
-      "value": 85.70349386873117,
+      "value": 87.12535856043172,
       "basis": "COMEX GC=F ÷ SI=F",
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-14"
     },
     "sge_gold_pm_cny_per_g": {
       "date": "2026-12-11",
@@ -64,7 +64,7 @@
       "note": "SGE PM 787.54 CNY/g on 2026-12-11 converted with H.10 CNY per USD 6.6701 on 2026-12-04."
     },
     "effr": {
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "value": 4.14
     },
     "real_10y": {
@@ -92,13 +92,13 @@
       "value": 3.7325072370586687
     },
     "lease_silver": {
-      "date": "2026-12-11",
-      "value": -1.379,
+      "date": "2026-12-14",
+      "value": -1.835,
       "pair": "SIH27/SIK27"
     },
     "lease_gold": {
-      "date": "2026-12-11",
-      "value": -0.722,
+      "date": "2026-12-14",
+      "value": -0.865,
       "pair": "GCG27/GCJ27"
     }
   },
@@ -9977,11 +9977,6 @@
       ]
     ],
     "gcf": [
-      [
-        "2016-12-13",
-        1156.7,
-        637
-      ],
       [
         "2016-12-14",
         1161.3,
@@ -22550,15 +22545,15 @@
       [
         "2026-12-11",
         3743.7,
-        123580
+        173549
+      ],
+      [
+        "2026-12-14",
+        3697.6001,
+        70311
       ]
     ],
     "sif": [
-      [
-        "2016-12-13",
-        16.911,
-        201
-      ],
       [
         "2016-12-14",
         17.152,
@@ -35121,8 +35116,13 @@
       ],
       [
         "2026-12-11",
-        43.682,
-        50317
+        43.292,
+        184
+      ],
+      [
+        "2026-12-14",
+        42.44,
+        25435
       ]
     ],
     "clearing_implied": [
@@ -80173,6 +80173,10 @@
       ],
       [
         "2026-12-10",
+        4.14
+      ],
+      [
+        "2026-12-11",
         4.14
       ]
     ],
@@ -129100,6 +129104,10 @@
         [
           "2026-12-11",
           -1.379
+        ],
+        [
+          "2026-12-14",
+          -1.835
         ]
       ],
       "gold": [
@@ -129610,6 +129618,10 @@
         [
           "2026-12-11",
           -0.722
+        ],
+        [
+          "2026-12-14",
+          -0.865
         ]
       ]
     },
@@ -130307,7 +130319,7 @@
         "fund": "SPDR Gold Shares (GLD) — HSBC",
         "vault": "London",
         "metal": "gold",
-        "date": "2026-12-11",
+        "date": "2026-12-14",
         "toz": 2411823.374,
         "tonnes": 75.016,
         "url": "https://api.spdrgoldshares.com/api/v1/barlist?underlying=gld"
@@ -130353,13 +130365,13 @@
     },
     "yahoo_gcf": {
       "status": "ok",
-      "as_of": "2026-12-11",
+      "as_of": "2026-12-14",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1d&range=10y"
     },
     "yahoo_sif": {
       "status": "ok",
-      "as_of": "2026-12-11",
+      "as_of": "2026-12-14",
       "note": null,
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SI=F?interval=1d&range=10y"
     },
@@ -130377,13 +130389,13 @@
     },
     "effr": {
       "status": "ok",
-      "as_of": "2026-12-10",
+      "as_of": "2026-12-11",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-13"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-15"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
-      "as_of": "2026-12-11",
+      "as_of": "2026-12-14",
       "note": "11 silver + 14 gold contract months",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SIZ26.CMX (and other listed gold/silver contract months)"
     },
@@ -130441,13 +130453,13 @@
       "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20261005234638.xls": {
+    "Gold_Stocks_20260616.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "Silver_stocks_20260702.xls": {
+    "Silver_stocks_20261125.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
@@ -130485,14 +130497,14 @@
     },
     "barlist_gld_hsbc": {
       "status": "ok",
-      "as_of": "2026-12-11",
-      "note": "reading already stored",
+      "as_of": "2026-12-14",
+      "note": "new reading",
       "url": "https://api.spdrgoldshares.com/api/v1/barlist?underlying=gld"
     },
     "sge_weekly": {
       "status": "ok",
-      "as_of": "2026-12-04",
-      "note": "no new weeks",
+      "as_of": "2026-12-11",
+      "note": "1 new week value(s)",
       "url": "https://www.sge.com.cn/sjzx/hqzb"
     }
   }
