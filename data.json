@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-12-19 14:52 HKT",
-    "compiled_at_iso": "2026-12-19T14:52:28+08:00",
+    "compiled_at_hkt": "2026-12-20 14:59 HKT",
+    "compiled_at_iso": "2026-12-20T14:59:17+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -38,7 +38,7 @@
     },
     "comex_silver_fut_usd": {
       "date": "2026-12-18",
-      "value": 42.74599838256836,
+      "value": 43.138999938964844,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
@@ -51,7 +51,7 @@
       }
     },
     "au_ag_ratio_comex": {
-      "value": 86.04080011015914,
+      "value": 85.2569579162109,
       "basis": "COMEX GC=F ÷ SI=F",
       "as_of": "2026-12-18"
     },
@@ -9958,11 +9958,6 @@
       ]
     ],
     "gcf": [
-      [
-        "2016-12-19",
-        1140.5,
-        249
-      ],
       [
         "2016-12-20",
         1131.5,
@@ -22536,15 +22531,10 @@
       [
         "2026-12-18",
         3677.8999,
-        114616
+        102037
       ]
     ],
     "sif": [
-      [
-        "2016-12-19",
-        16.026,
-        9
-      ],
       [
         "2016-12-20",
         16.054,
@@ -35112,8 +35102,8 @@
       ],
       [
         "2026-12-18",
-        42.746,
-        84
+        43.139,
+        31263
       ]
     ],
     "clearing_implied": [
@@ -130614,7 +130604,7 @@
       "status": "ok",
       "as_of": "2026-12-17",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-19"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-20"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
@@ -130673,16 +130663,16 @@
     "shfe": {
       "status": "ok",
       "as_of": "2026-12-18",
-      "note": "1 new week file(s)",
+      "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20261124023131.xls": {
+    "Gold_Stocks_20261001.xls": {
       "status": "ok",
-      "as_of": "2026-12-18",
-      "note": "Internet Archive fallback; 1 new file(s), history reused",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "Silver_stocks_20261007.xls": {
+    "Silver_stocks_20260318.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
@@ -130691,37 +130681,37 @@
     "barlist_slv": {
       "status": "ok",
       "as_of": "2026-12-18",
-      "note": "2 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
     },
     "barlist_ssln": {
       "status": "ok",
       "as_of": "2026-12-18",
-      "note": "1 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SSLNBARLIST.pdf"
     },
     "barlist_gld_jpm": {
       "status": "ok",
       "as_of": "2026-12-18",
-      "note": "2 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
     },
     "barlist_iau": {
       "status": "ok",
       "as_of": "2026-12-18",
-      "note": "2 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
     },
     "barlist_sgln": {
       "status": "ok",
       "as_of": "2026-12-18",
-      "note": "1 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SGLNBARLIST.pdf"
     },
     "barlist_gld_hsbc": {
       "status": "ok",
       "as_of": "2026-12-18",
-      "note": "new reading",
+      "note": "reading already stored",
       "url": "https://api.spdrgoldshares.com/api/v1/barlist?underlying=gld"
     },
     "sge_weekly": {
