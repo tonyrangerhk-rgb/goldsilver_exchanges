@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-12-25 16:00 HKT",
-    "compiled_at_iso": "2026-12-25T16:00:40+08:00",
+    "compiled_at_hkt": "2026-12-26 15:44 HKT",
+    "compiled_at_iso": "2026-12-26T15:44:30+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -56,12 +56,12 @@
       "as_of": "2026-12-24"
     },
     "sge_gold_pm_cny_per_g": {
-      "date": "2026-12-24",
-      "value": 787.12
+      "date": "2026-12-25",
+      "value": 780.63
     },
     "sge_gold_pm_usd_per_toz": {
-      "value": 3652.4196119373414,
-      "note": "SGE PM 787.12 CNY/g on 2026-12-24 converted with H.10 CNY per USD 6.703 on 2026-12-18."
+      "value": 3622.304504607489,
+      "note": "SGE PM 780.63 CNY/g on 2026-12-25 converted with H.10 CNY per USD 6.703 on 2026-12-18."
     },
     "effr": {
       "date": "2026-12-23",
@@ -8562,6 +8562,10 @@
       [
         "2026-12-24",
         787.12
+      ],
+      [
+        "2026-12-25",
+        780.63
       ]
     ],
     "sge_am": [
@@ -10036,6 +10040,10 @@
       [
         "2026-12-24",
         781.27
+      ],
+      [
+        "2026-12-25",
+        782.72
       ]
     ],
     "gcf": [
@@ -130751,7 +130759,7 @@
         "fund": "iShares Silver Trust (SLV)",
         "vault": "London",
         "metal": "silver",
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "toz": 437236603.1,
         "tonnes": 13599.579,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
@@ -130761,7 +130769,7 @@
         "fund": "iShares Silver Trust (SLV)",
         "vault": "New York",
         "metal": "silver",
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "toz": 67169330.4,
         "tonnes": 2089.2,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
@@ -130771,7 +130779,7 @@
         "fund": "iShares Physical Silver ETC (SSLN)",
         "vault": "London",
         "metal": "silver",
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "toz": 57385283.4,
         "tonnes": 1784.882,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SSLNBARLIST.pdf"
@@ -130781,7 +130789,7 @@
         "fund": "SPDR Gold Shares (GLD) — JPMorgan",
         "vault": "London",
         "metal": "gold",
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "toz": 30193061.479,
         "tonnes": 939.109,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
@@ -130791,7 +130799,7 @@
         "fund": "SPDR Gold Shares (GLD) — JPMorgan",
         "vault": "New York",
         "metal": "gold",
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "toz": 733901.014,
         "tonnes": 22.827,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
@@ -130811,7 +130819,7 @@
         "fund": "iShares Gold Trust (IAU)",
         "vault": "London",
         "metal": "gold",
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "toz": 12485138.5,
         "tonnes": 388.331,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
@@ -130821,7 +130829,7 @@
         "fund": "iShares Gold Trust (IAU)",
         "vault": "New York",
         "metal": "gold",
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "toz": 2273556.575,
         "tonnes": 70.716,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
@@ -130831,7 +130839,7 @@
         "fund": "iShares Physical Gold ETC (SGLN)",
         "vault": "London",
         "metal": "gold",
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "toz": 9355752.67,
         "tonnes": 290.996,
         "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SGLNBARLIST.pdf"
@@ -130873,7 +130881,7 @@
       "status": "ok",
       "as_of": "2026-12-23",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-25"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-26"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
@@ -130932,55 +130940,55 @@
     "shfe": {
       "status": "ok",
       "as_of": "2026-12-25",
-      "note": "1 new week file(s)",
+      "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20260929.xls": {
+    "Gold_Stocks_20260824.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "Silver_stocks_20260414.xls": {
+    "Silver_stocks_20260507.xls": {
       "status": "ok",
-      "as_of": "2026-12-24",
-      "note": "Internet Archive fallback; 1 new file(s), history reused",
+      "as_of": null,
+      "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Silver_stocks.xls"
     },
     "barlist_slv": {
       "status": "ok",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-25",
       "note": "2 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
     },
     "barlist_ssln": {
       "status": "ok",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-25",
       "note": "1 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SSLNBARLIST.pdf"
     },
     "barlist_gld_jpm": {
       "status": "ok",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-25",
       "note": "2 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
     },
     "barlist_iau": {
       "status": "ok",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-25",
       "note": "2 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
     },
     "barlist_sgln": {
       "status": "ok",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-25",
       "note": "1 new reading(s)",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SGLNBARLIST.pdf"
     },
     "barlist_gld_hsbc": {
       "status": "ok",
       "as_of": "2026-12-24",
-      "note": "new reading",
+      "note": "reading already stored",
       "url": "https://api.spdrgoldshares.com/api/v1/barlist?underlying=gld"
     },
     "sge_weekly": {
