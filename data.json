@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Gold & Silver Exchanges Dashboard",
-    "compiled_at_hkt": "2026-12-26 15:44 HKT",
-    "compiled_at_iso": "2026-12-26T15:44:30+08:00",
+    "compiled_at_hkt": "2026-12-27 15:42 HKT",
+    "compiled_at_iso": "2026-12-27T15:42:19+08:00",
     "timezone": "Asia/Hong_Kong (UTC+8)",
     "disclaimer": "Every figure is taken from a file fetched on 24 Nov 2026. Series that could not be obtained are shown as labelled gaps, not estimates. Inventories are not summed across venues: definitions differ (COMEX registered vs eligible vs pledged, SHFE on-warrant kilograms, LBMA London commercial vaults plus Bank of England gold). LBMA is an OTC wholesale market, not a futures exchange.",
     "unit_factors": {
@@ -24,34 +24,34 @@
     },
     "comex_gold_fut_usd": {
       "date": "2026-12-24",
-      "value": 3646.699951171875,
+      "value": 3651.5,
       "info": {
         "symbol": "GC=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Gold Feb 27",
         "currency": "USD",
-        "regularMarketPrice": 3646.7,
+        "regularMarketPrice": 3651.5,
         "regularMarketTimeUtc": "2026-12-24T18:44:57+00:00",
         "regularMarketTimeHkt": "2026-12-25 02:44 HKT"
       }
     },
     "comex_silver_fut_usd": {
       "date": "2026-12-24",
-      "value": 42.42399978637695,
+      "value": 42.810001373291016,
       "info": {
         "symbol": "SI=F",
         "exchange": "CMX",
         "instrumentType": "FUTURE",
         "shortName": "Silver Mar 27",
         "currency": "USD",
-        "regularMarketPrice": 42.753,
+        "regularMarketPrice": 42.81,
         "regularMarketTimeUtc": "2026-12-24T18:44:59+00:00",
         "regularMarketTimeHkt": "2026-12-25 02:44 HKT"
       }
     },
     "au_ag_ratio_comex": {
-      "value": 85.95841904428093,
+      "value": 85.29548897137285,
       "basis": "COMEX GC=F ÷ SI=F",
       "as_of": "2026-12-24"
     },
@@ -93,12 +93,12 @@
     },
     "lease_silver": {
       "date": "2026-12-24",
-      "value": -1.517,
+      "value": -1.253,
       "pair": "SIH27/SIK27"
     },
     "lease_gold": {
       "date": "2026-12-24",
-      "value": -0.688,
+      "value": -0.748,
       "pair": "GCG27/GCJ27"
     }
   },
@@ -22619,8 +22619,8 @@
       ],
       [
         "2026-12-24",
-        3646.7,
-        89293
+        3651.5,
+        61849
       ]
     ],
     "sif": [
@@ -35191,8 +35191,8 @@
       ],
       [
         "2026-12-24",
-        42.424,
-        49
+        42.81,
+        25240
       ]
     ],
     "clearing_implied": [
@@ -129565,7 +129565,7 @@
         ],
         [
           "2026-12-24",
-          -1.517
+          -1.253
         ]
       ],
       "gold": [
@@ -130111,7 +130111,7 @@
         ],
         [
           "2026-12-24",
-          -0.688
+          -0.748
         ]
       ]
     },
@@ -130881,7 +130881,7 @@
       "status": "ok",
       "as_of": "2026-12-23",
       "note": null,
-      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-26"
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-01-01&endDate=2026-12-27"
     },
     "yahoo_lease_contracts": {
       "status": "ok",
@@ -130943,13 +130943,13 @@
       "note": "no new weeks; history reused",
       "url": "https://www.shfe.com.cn/data/tradedata/future/stockdata"
     },
-    "Gold_Stocks_20260824.xls": {
+    "Gold_Stocks_20261202.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
       "url": "https://www.cmegroup.com/delivery_reports/Gold_Stocks.xls"
     },
-    "Silver_stocks_20260507.xls": {
+    "Silver_stocks_20260303.xls": {
       "status": "ok",
       "as_of": null,
       "note": "kept existing history; archive listing failed: name 'existing' is not defined",
@@ -130958,31 +130958,31 @@
     "barlist_slv": {
       "status": "ok",
       "as_of": "2026-12-25",
-      "note": "2 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_SLV.pdf"
     },
     "barlist_ssln": {
       "status": "ok",
       "as_of": "2026-12-25",
-      "note": "1 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SSLNBARLIST.pdf"
     },
     "barlist_gld_jpm": {
       "status": "ok",
       "as_of": "2026-12-25",
-      "note": "2 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SPDR_GOLD_TRUST_JPM_BARLIST.pdf"
     },
     "barlist_iau": {
       "status": "ok",
       "as_of": "2026-12-25",
-      "note": "2 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/BONY_IAU.pdf"
     },
     "barlist_sgln": {
       "status": "ok",
       "as_of": "2026-12-25",
-      "note": "1 new reading(s)",
+      "note": "reading already stored",
       "url": "https://emea-markets.jpmorgan.com/metalicsWebAppJanus/publicUnauthenticated/SGLNBARLIST.pdf"
     },
     "barlist_gld_hsbc": {
